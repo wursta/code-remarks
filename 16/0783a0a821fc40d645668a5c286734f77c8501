@@ -1,0 +1,29 @@
+src/main/kotlin/io/github/wursta/coderemarks/editor/AddRemarkAction.kt
+  s_3bb891c8e825de::t_7de80bde4555d5 3,13-14,41-46,49,52-53,56,62-63,68
+src/main/kotlin/io/github/wursta/coderemarks/editor/EditorContext.kt
+  s_3bb891c8e825de::t_81e452dc5b85ab 11-12,92-93
+src/main/kotlin/io/github/wursta/coderemarks/editor/SelectionButton.kt
+  s_3bb891c8e825de::t_2f05fb14779d46 19-20,45,93-109,111-112,147-148
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarkNavigation.kt
+  s_3bb891c8e825de::t_654523655399a9 29-30,32-33
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarksToolWindowFactory.kt
+  s_3bb891c8e825de::t_05c315cb9b4871 10-11
+src/test/kotlin/io/github/wursta/coderemarks/editor/EditorContextTest.kt
+  s_3bb891c8e825de::t_7eb78d5c88c024 5-7,143-174
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "160783a0a821fc40d645668a5c286734f77c8501",
+  "prompts": {},
+  "sessions": {
+    "s_3bb891c8e825de": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26ac1-6932-78a1-bc7c-e2600d28482d",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
