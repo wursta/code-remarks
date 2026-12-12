@@ -1,0 +1,21 @@
+src/main/kotlin/io/github/wursta/coderemarks/editor/SelectionButton.kt
+  s_3bb891c8e825de::t_c26e4caa5f3143 23,100-118,121-122,125,127,130-134,146,166-177
+src/test/kotlin/io/github/wursta/coderemarks/editor/SelectionToolbarTest.kt
+  s_3bb891c8e825de::t_03f909253ee97f 3-5,7-9,23-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "af1bfba3266608717550c3b4749f35fc7257e735",
+  "prompts": {},
+  "sessions": {
+    "s_3bb891c8e825de": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26ac1-6932-78a1-bc7c-e2600d28482d",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
