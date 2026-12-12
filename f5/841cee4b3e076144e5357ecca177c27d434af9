@@ -1,0 +1,14 @@
+.github/workflows/build.yml
+  h_4a6fbce71f4a65 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "f5841cee4b3e076144e5357ecca177c27d434af9",
+  "prompts": {},
+  "humans": {
+    "h_4a6fbce71f4a65": {
+      "author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
