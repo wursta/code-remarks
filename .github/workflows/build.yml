@@ -55,6 +55,25 @@ jobs:
             --volume "$GRADLE_CACHE:/gradle" \
             code-remarks-ci:local
 
+      - name: Verify plugin compatibility
+        env:
+          GRADLE_CACHE: ${{ runner.temp }}/gradle
+        run: |
+          docker run --rm --init \
+            --user "$(id -u):$(id -g)" \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --volume "$GRADLE_CACHE:/gradle" \
+            code-remarks-ci:local make verify-plugin AI=1
+
+      - name: Upload verification reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-verifier-reports
+          path: build/reports/pluginVerifier/
+          if-no-files-found: ignore
+          retention-days: 3
+
       - name: Upload plugin ZIP
         uses: actions/upload-artifact@v4
         with:

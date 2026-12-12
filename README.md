@@ -67,6 +67,7 @@ make build     # Run checks and build the plugin ZIP
 make zip       # Build the plugin ZIP without running tests
 make run-ide   # Launch the sandbox IDE
 make check     # Run Gradle verification tasks
+make verify-plugin # Check binary compatibility against the installed IDE
 make clean     # Remove build output
 ```
 
@@ -105,9 +106,9 @@ The plugin ZIP is written to `build/distributions/`.
 
 GitHub Actions runs checks, unit tests, and plugin ZIP packaging on pushes and pull requests. The workflow can also be started manually from the Actions tab. New commits cancel older runs for the same event and ref.
 
-CI builds its Docker environment on the GitHub runner using `.docker/ci/Dockerfile`: Ubuntu 24.04, PhpStorm 2026.1 verified against its official SHA-256 checksum, and the IDE's bundled Java runtime. It runs `make build AI=1` inside the container. Docker layers and Gradle dependencies are cached between runs. Updating the IDE requires updating both the archive URL and checksum in the Dockerfile.
+CI builds its Docker environment on the GitHub runner using `.docker/ci/Dockerfile`: Ubuntu 24.04, PhpStorm 2026.1 verified against its official SHA-256 checksum, and the IDE's bundled Java runtime. It runs `make build AI=1` followed by `make verify-plugin AI=1` inside the container. Plugin Verifier checks the ZIP against the installed PhpStorm 2026.1; local runs use `IDE_PATH`, without downloading another IDE or JDK. Plugin Verifier runs in offline mode and does not download additional plugin dependencies; unresolved dependencies must be reviewed in its reports. The verifier tool itself is resolved by Gradle. Compatibility problems and the Gradle plugin’s default API misuse failure levels fail the build. Docker layers and Gradle dependencies are cached between runs. Updating the IDE requires updating both the archive URL and checksum in the Dockerfile.
 
-Successful runs provide a `code-remarks-plugin` artifact containing the installable ZIP. The `test-reports` artifact contains JUnit XML and HTML reports when available, including after test failures. Artifacts are retained for 3 days. CI compilation and unit tests do not replace manual editor, Git Diff, and tool-window checks.
+Successful runs provide a `code-remarks-plugin` artifact containing the installable ZIP. The `test-reports` artifact contains JUnit XML and HTML reports when available, including after test failures. The `plugin-verifier-reports` artifact contains compatibility reports when available, including after verification failures. Artifacts are retained for 3 days. CI compilation and unit tests do not replace manual editor, Git Diff, and tool-window checks.
 
 Docker is used only by CI. Local development continues to use the installed PhpStorm and the Make commands above; no local Docker image download is required.
 

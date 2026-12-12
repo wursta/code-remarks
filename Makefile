@@ -15,7 +15,7 @@ else
 GRADLE := ./gradlew
 endif
 
-.PHONY: help test build zip run-ide check clean
+.PHONY: help test build zip run-ide check verify-plugin clean
 
 help:
 	@printf '%s\n' \
@@ -28,6 +28,7 @@ help:
 	  '  zip      Build the plugin ZIP without running tests' \
 	  '  run-ide  Launch the sandbox IDE' \
 	  '  check    Run Gradle verification tasks' \
+	  '  verify-plugin  Check binary compatibility against IDE_PATH' \
 	  '  clean    Remove build output' \
 	  '' \
 	  'AI=1 suppresses command echo and Gradle progress output; errors remain visible.'
@@ -46,6 +47,9 @@ run-ide:
 
 check:
 	$(GRADLE) check
+
+verify-plugin:
+	$(GRADLE) verifyPlugin
 
 clean:
 	$(GRADLE) clean

@@ -50,6 +50,11 @@ java {
 intellijPlatform {
     buildSearchableOptions = false
     instrumentCode = false
+    pluginVerification {
+        // Reuse the installed build IDE; CI pins it to PhpStorm 2026.1.
+        ides { local(idePath) }
+        freeArgs.add("-offline")
+    }
     pluginConfiguration {
         ideaVersion {
             sinceBuild = "261"

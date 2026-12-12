@@ -46,6 +46,8 @@ Tests use JUnit 4, with `*Test.kt` filenames and descriptive backtick method nam
 
 ## Commit & Pull Request Guidelines
 
+AI agents MUST obtain explicit user confirmation of the exact branch name before creating or renaming a branch, and of the complete commit message before each commit. A general request to commit or push does not count as confirmation of either. If an already confirmed name or message changes, obtain confirmation again.
+
 All new commits MUST follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): `<type>[optional scope][!]: <description>`. Use English, concise imperative descriptions, and one coherent change per commit. Use `feat` for new features, `fix` for bug fixes, and appropriate types such as `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, or `chore` for other changes. Mark breaking changes with `!` before the colon or a `BREAKING CHANGE:` footer that explains the incompatibility.
 
 Conventional Commits defines commit messages, not branch names. As a repository-specific extension, all new branches MUST use `<type>/<short-description>`, with the same types as commits and an English lowercase kebab-case description, for example `feat/markdown-export`, `fix/diff-line-mapping`, or `docs/commit-conventions`.
