@@ -1,0 +1,14 @@
+build.gradle.kts
+  h_4a6fbce71f4a65 57-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "2c470cbd2dce7e0fb143e5c97c7a157e8680b208",
+  "prompts": {},
+  "humans": {
+    "h_4a6fbce71f4a65": {
+      "author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
