@@ -1,0 +1,65 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    kotlin("jvm") version "2.3.20"
+    id("org.jetbrains.intellij.platform") version "2.20.1"
+}
+
+group = "io.github.wursta"
+version = "0.1.0"
+
+// Prefer generic configuration; retain the original PhpStorm options as aliases.
+val idePath = providers.gradleProperty("idePath")
+    .orElse(providers.environmentVariable("IDE_PATH"))
+    .orElse(providers.gradleProperty("phpStormPath"))
+    .orElse(providers.environmentVariable("PHPSTORM_PATH"))
+    .orNull ?: error("Set -PidePath=/path/to/IDE or IDE_PATH to an installed IntelliJ Platform 261 or newer IDE")
+val ideHome = file(idePath).let { if (it.extension == "app") it.resolve("Contents") else it }
+val productInfo = listOf(ideHome.resolve("product-info.json"), ideHome.resolve("Resources/product-info.json"))
+    .firstOrNull { it.isFile }?.readText() ?: error("IDE installation not found: $idePath")
+val platformBranch = Regex("\"buildNumber\"\\s*:\\s*\"(\\d+)\\.")
+    .find(productInfo)?.groupValues?.get(1)?.toIntOrNull()
+    ?: error("Cannot read the IntelliJ Platform build number from: $idePath")
+require(platformBranch >= 261) {
+    "Code Remarks requires a local IntelliJ Platform 261 or newer IDE installation: $idePath"
+}
+
+repositories {
+    mavenCentral()
+    intellijPlatform { localPlatformArtifacts() }
+}
+
+dependencies {
+    intellijPlatform {
+        local(idePath)
+        bundledModule("intellij.platform.vcs.impl")
+    }
+    testImplementation("junit:junit:4.13.2")
+}
+
+kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_21 } }
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions.jvmTarget = JvmTarget.JVM_21
+}
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(JavaVersion.current().majorVersion)
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+intellijPlatform {
+    buildSearchableOptions = false
+    instrumentCode = false
+    pluginConfiguration {
+        ideaVersion {
+            sinceBuild = "261"
+            untilBuild = provider { null }
+        }
+    }
+}
+
+tasks.test {
+    // Unit tests exercise pure logic and serialization; no IDE process is started.
+    systemProperty("java.awt.headless", "true")
+    testLogging { events("failed", "skipped"); showStandardStreams = true }
+}

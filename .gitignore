@@ -1,0 +1,8 @@
+.idea/
+.gradle/
+.intellijPlatform/
+build/
+local.properties
+.DS_Store
+openspec/
+.agents/
