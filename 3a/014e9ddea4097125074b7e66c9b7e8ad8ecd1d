@@ -1,0 +1,177 @@
+Makefile
+  s_7e108506b50787::t_acbcb7621a7869 1-51
+gradlew
+  s_618cb1e0ee5d3c::t_f4167b5f617bd0 1-248
+src/main/kotlin/io/github/wursta/coderemarks/CodeRemarksBundle.kt
+  s_38782b0fd939c5::t_036d419eb18d52 1-17
+src/main/kotlin/io/github/wursta/coderemarks/MarkdownExporter.kt
+  s_38782b0fd939c5::t_55611a820073c6 1-36
+src/main/kotlin/io/github/wursta/coderemarks/Remark.kt
+  s_38782b0fd939c5::t_95015e9350c540 1-86
+src/main/kotlin/io/github/wursta/coderemarks/RemarksService.kt
+  s_38782b0fd939c5::t_16dd47a7d4b37a 1-41
+src/main/kotlin/io/github/wursta/coderemarks/RemarksSettings.kt
+  s_38782b0fd939c5::t_a08b145e684630 1-34
+src/main/kotlin/io/github/wursta/coderemarks/editor/AddRemarkAction.kt
+  s_38782b0fd939c5::t_dd75231e2d4bec 1-70
+src/main/kotlin/io/github/wursta/coderemarks/editor/EditorContext.kt
+  s_38782b0fd939c5::t_132368c484b212 1-111
+src/main/kotlin/io/github/wursta/coderemarks/editor/RemarkDraftService.kt
+  s_38782b0fd939c5::t_a2dbc3c0189116 1-40
+src/main/kotlin/io/github/wursta/coderemarks/editor/SelectionButton.kt
+  s_38782b0fd939c5::t_543b914133b5e9 1-160
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarkDetailsPanel.kt
+  s_38782b0fd939c5::t_92f5640ea13ba3 1-337
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarkDialog.kt
+  s_38782b0fd939c5::t_bad245533dc92d 1-51
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarkNavigation.kt
+  s_38782b0fd939c5::t_d4b31973111f94 1-64
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarkPreferences.kt
+  s_38782b0fd939c5::t_a4299242dc4756 1-16
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarkPresentation.kt
+  s_38782b0fd939c5::t_f9b4f4eab5025c 1-30
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarkTreeRenderer.kt
+  s_38782b0fd939c5::t_29fbe72a959e70 1-223
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarksPanel.kt
+  s_38782b0fd939c5::t_35b4a1225ce870 1-381
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarksSettingsConfigurable.kt
+  s_38782b0fd939c5::t_4186e69e97ca43 1-44
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarksSplitter.kt
+  s_38782b0fd939c5::t_0101edff9a50bd 1-87
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarksToolWindowFactory.kt
+  s_38782b0fd939c5::t_2c8180e9a96dcb 1-24
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarksTreeModel.kt
+  s_38782b0fd939c5::t_a1f9cd4e213ec0 1-91
+src/main/kotlin/io/github/wursta/coderemarks/ui/StatusTabs.kt
+  s_38782b0fd939c5::t_48fd23328db78f 1-85
+src/main/kotlin/io/github/wursta/coderemarks/ui/UiActions.kt
+  s_38782b0fd939c5::t_c394ec33bf131c 1-45
+src/main/resources/META-INF/plugin.xml
+  s_38782b0fd939c5::t_999228d4cd64ed 1-37
+src/main/resources/icons/remarks.svg
+  s_3a630495bec9f1::t_01527162c43010 1-4
+src/main/resources/icons/remarks@20x20.svg
+  s_3a630495bec9f1::t_835f7707759d8e 1-4
+src/main/resources/icons/remarks@20x20_dark.svg
+  s_3a630495bec9f1::t_f836f07aded589 1-4
+src/main/resources/icons/remarks_dark.svg
+  s_3a630495bec9f1::t_362fe0de259947 1-4
+src/main/resources/messages/CodeRemarksBundle.properties
+  s_38782b0fd939c5::t_c65525abc2fbd2 1-88
+src/main/resources/messages/CodeRemarksBundle_ru.properties
+  s_38782b0fd939c5::t_cc994c02817aca 1-88
+src/test/kotlin/io/github/wursta/coderemarks/CodeRemarksBundleTest.kt
+  s_38782b0fd939c5::t_58199d3c74e971 1-43
+src/test/kotlin/io/github/wursta/coderemarks/RemarksSettingsTest.kt
+  s_38782b0fd939c5::t_8686c6b7c36dc3 1-58
+src/test/kotlin/io/github/wursta/coderemarks/RemarksTest.kt
+  s_38782b0fd939c5::t_52b7144715d664 1-208
+src/test/kotlin/io/github/wursta/coderemarks/editor/EditorContextTest.kt
+  s_38782b0fd939c5::t_a913e19b1d483b 1-154
+src/test/kotlin/io/github/wursta/coderemarks/editor/RemarkDraftServiceTest.kt
+  s_38782b0fd939c5::t_b486594b4c22bc 1-59
+src/test/kotlin/io/github/wursta/coderemarks/editor/SelectionButtonTest.kt
+  s_38782b0fd939c5::t_23eddefd8d14ca 1-52
+src/test/kotlin/io/github/wursta/coderemarks/editor/SelectionToolbarTest.kt
+  s_38782b0fd939c5::t_4665f641298a3c 1-56
+src/test/kotlin/io/github/wursta/coderemarks/ui/RemarkPreferencesTest.kt
+  s_38782b0fd939c5::t_19a6c96f2016b5 1-37
+src/test/kotlin/io/github/wursta/coderemarks/ui/RemarkPresentationTest.kt
+  s_38782b0fd939c5::t_4decc79232f217 1-41
+src/test/kotlin/io/github/wursta/coderemarks/ui/RemarksRendererTest.kt
+  s_38782b0fd939c5::t_1a5c37e9372384 1-382
+src/test/kotlin/io/github/wursta/coderemarks/ui/RemarksUiModelTest.kt
+  s_38782b0fd939c5::t_e96b741858b002 1-273
+src/test/kotlin/io/github/wursta/coderemarks/ui/StatusTabsTest.kt
+  s_38782b0fd939c5::t_c8ac4c34b64545 1-51
+src/test/resources/legacy-remarks-0.1.2.xml
+  s_ba42fcb5e7ffd9::t_803eb72e9ae57c 1
+.docker/ci/Dockerfile
+  s_e2a654d864b921::t_11f5cb04e20290 1-24
+.github/conventions/commitlint.config.mjs
+  s_e45ac2ecd714bd::t_bd30877a167e1d 1-15
+.github/workflows/build.yml
+  s_e2a654d864b921::t_0aad7978ba9961 1-75
+.github/workflows/conventions.yml
+  s_e45ac2ecd714bd::t_5a78338eff0f65 1-58
+.gitignore
+  s_e45ac2ecd714bd::t_08999c9e6abbe4 1-8
+README.md
+  s_e2a654d864b921::t_643f4711b8a71b 1-118
+build.gradle.kts
+  s_8525fa90e9af7a::t_73de816eac0278 1-65
+src/main/resources/META-INF/pluginIcon.svg
+  s_3a630495bec9f1::t_6dd3df140c5209 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "3a014e9ddea4097125074b7e66c9b7e8ad8ecd1d",
+  "prompts": {},
+  "sessions": {
+    "s_38782b0fd939c5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26553-0975-7990-9e81-0544a36ab6b7",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    },
+    "s_3a630495bec9f1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26544-4ef3-72e0-b087-a2f6a3376076",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    },
+    "s_618cb1e0ee5d3c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25a3d-8dc9-7d22-b54d-bfefeb903766",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    },
+    "s_7e108506b50787": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26536-961f-7103-9b0c-dc0589ac2832",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    },
+    "s_8525fa90e9af7a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26541-53c6-7d62-8092-d4977b0dff3f",
+        "model": "unknown"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    },
+    "s_ba42fcb5e7ffd9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a264b4-5f34-7a00-b2fc-9484b821764e",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    },
+    "s_e2a654d864b921": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2655c-c87d-7731-a099-8a9d698d4076",
+        "model": "unknown"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    },
+    "s_e45ac2ecd714bd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2656e-1126-7023-8ce0-dedd3ba17f59",
+        "model": "unknown"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
