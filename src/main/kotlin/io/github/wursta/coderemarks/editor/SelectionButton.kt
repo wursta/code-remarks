@@ -20,6 +20,7 @@ import com.intellij.openapi.actionSystem.ActionToolbarListener
 import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.ui.HintHint
+import com.intellij.ui.awt.RelativePoint
 import com.intellij.ui.LightweightHint
 import com.intellij.ui.codeFloatingToolbar.CodeFloatingToolbar
 import com.intellij.util.ui.JBUI
@@ -89,7 +90,6 @@ class SelectionButtonService(private val project: Project) : Disposable {
         hide()
         val manager = ActionManager.getInstance()
         val version = selectionVersion
-        var shown = false
         val lifetime = Disposer.newDisposable("CodeRemarks selection toolbar")
         toolbarLifetime = lifetime
         Disposer.register(this, lifetime)
@@ -97,30 +97,41 @@ class SelectionButtonService(private val project: Project) : Disposable {
             DefaultActionGroup(manager.getAction("CodeRemarks.Add")), true)
         toolbar.targetComponent = editor.contentComponent
         if (toolbar is Disposable) Disposer.register(lifetime, toolbar)
-        toolbar.addListener(object : ActionToolbarListener {
-            override fun actionsUpdated() {
-                if (!shown && version == selectionVersion && !disposed && !project.isDisposed &&
-                    !editor.isDisposed && mouseEditor == null && editor.contentComponent.isShowing &&
-                    editor.contentComponent.hasFocus() && editor.selectionModel.hasSelection() &&
-                    editor.caretModel.caretCount == 1 && toolbar.hasVisibleActions() &&
-                    project.getServiceIfCreated(RemarkDraftService::class.java)?.isOpen != true) {
-                    shown = true
-                    showToolbar(editor, toolbar)
+        val shown = showSelectionToolbar(toolbar, lifetime, show = { panel ->
+            showToolbar(editor, panel)
+        }, updated = {
+            // addNotify can start an update while the hint is still being shown.
+            SwingUtilities.invokeLater {
+                if (version == selectionVersion && !disposed && !project.isDisposed &&
+                    !editor.isDisposed && hint?.isVisible == true) {
+                    if (mouseEditor != null || !editor.selectionModel.hasSelection() ||
+                        editor.caretModel.caretCount != 1 || !toolbar.hasVisibleActions() ||
+                        project.getServiceIfCreated(RemarkDraftService::class.java)?.isOpen == true) {
+                        hide()
+                    } else {
+                        val popup = hint ?: return@invokeLater
+                        val point = toolbarLocation(editor, popup.component)
+                        if (point == null) hide() else {
+                            popup.pack()
+                            popup.setLocation(RelativePoint(editor.contentComponent, point))
+                        }
+                    }
                 }
             }
-        }, lifetime)
-        toolbar.updateActionsAsync()
+        })
+        if (!shown) hide()
     }
 
-    private fun showToolbar(editor: Editor, toolbar: ActionToolbar) {
-        val panel = JPanel(BorderLayout()).apply {
-            add(toolbar.component, BorderLayout.CENTER)
-        }
+    private fun toolbarLocation(editor: Editor, panel: javax.swing.JComponent): Point? {
         val selected = editor.selectionModel
-        val point = selectionButtonLocation(editor.offsetToXY(selected.selectionStart),
+        return selectionButtonLocation(editor.offsetToXY(selected.selectionStart),
             editor.offsetToXY((selected.selectionEnd - 1).coerceAtLeast(selected.selectionStart)),
             editor.scrollingModel.visibleArea, panel.preferredSize, editor.lineHeight,
-            JBUI.scale(4)) ?: return
+            JBUI.scale(4))
+    }
+
+    private fun showToolbar(editor: Editor, panel: javax.swing.JComponent): Boolean {
+        val point = toolbarLocation(editor, panel) ?: return false
         val popup = LightweightHint(panel).apply {
             setForceShowAsPopup(true)
         }
@@ -132,6 +143,7 @@ class SelectionButtonService(private val project: Project) : Disposable {
             HintManager.HIDE_BY_ESCAPE or HintManager.HIDE_BY_ANY_KEY or HintManager.HIDE_BY_TEXT_CHANGE or
                 HintManager.HIDE_BY_SCROLLING or HintManager.HIDE_BY_CARET_MOVE or HintManager.HIDE_BY_OTHER_HINT,
             0, false, HintHint(editor.contentComponent, point).setAwtTooltip(false).setRequestFocus(false))
+        return popup.isVisible
     }
 
     internal fun released(editor: Editor) {
@@ -149,6 +161,18 @@ class SelectionButtonService(private val project: Project) : Disposable {
     }
 
     override fun dispose() { disposed = true; hide(); mouseEditor = null }
+}
+
+/** A toolbar must be showing before its public update API will populate its actions. */
+internal fun showSelectionToolbar(toolbar: ActionToolbar, lifetime: Disposable,
+                                  show: (JPanel) -> Boolean, updated: () -> Unit): Boolean {
+    val panel = JPanel(BorderLayout()).apply { add(toolbar.component, BorderLayout.CENTER) }
+    toolbar.addListener(object : ActionToolbarListener {
+        override fun actionsUpdated() = updated()
+    }, lifetime)
+    if (!show(panel)) return false
+    toolbar.updateActionsAsync()
+    return true
 }
 
 internal fun needsSelectionFallback(kind: EditorKind, nativeToolbarPresent: Boolean): Boolean =
