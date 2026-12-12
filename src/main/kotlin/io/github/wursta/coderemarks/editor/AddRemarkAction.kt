@@ -1,5 +1,6 @@
 package io.github.wursta.coderemarks.editor
 
+import com.intellij.openapi.actionSystem.ActionToolbar
 import com.intellij.openapi.actionSystem.Presentation
 import com.intellij.openapi.actionSystem.ex.ActionUtil
 import com.intellij.openapi.actionSystem.ActionUpdateThread
@@ -9,7 +10,8 @@ import com.intellij.diff.tools.util.DiffDataKeys
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.wm.ToolWindowManager
-import com.intellij.openapi.actionSystem.impl.ActionToolbarImpl
+import com.intellij.ide.ActivityTracker
+import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.ui.DialogWrapper
 import io.github.wursta.coderemarks.CodeRemarksBundle
 import io.github.wursta.coderemarks.RemarksService
@@ -36,26 +38,34 @@ class AddRemarkAction : DumbAwareAction() {
             return
         }
         val draft = drafts.begin(context) ?: return
+        val sourceToolbar = event.inputEvent?.component?.let(ActionToolbar::findToolbarBy)
+        fun refreshToolbars() {
+            // Invalidate timer-driven action updates, including the native floating toolbar.
+            ActivityTracker.getInstance().inc()
+            sourceToolbar?.takeIf { it.component.isShowing }?.updateActionsAsync()
+        }
         try {
             project.getServiceIfCreated(SelectionButtonService::class.java)?.hide()
-            ActionToolbarImpl.updateAllToolbarsImmediately()
+            refreshToolbars()
             val dialog = RemarkDialog(project, context.remark("").location())
             draft.closeWindow = { dialog.close(DialogWrapper.CANCEL_EXIT_CODE) }
-            dialog.showAndGetOk().doWhenDone(com.intellij.util.Consumer<Boolean> { confirmed ->
+            Disposer.register(dialog.disposable) {
+                val confirmed = dialog.isOK
                 val remark = drafts.finish(draft, if (confirmed && !project.isDisposed) dialog.comment else null)
                 if (!project.isDisposed) {
-                    ActionToolbarImpl.updateAllToolbarsImmediately()
+                    refreshToolbars()
                     if (remark != null) {
                         RemarksService.get(project).add(remark)
                         ToolWindowManager.getInstance(project).getToolWindow("Code Remarks")?.show()
                     }
                 }
-            })
+            }
+            dialog.show()
         } catch (error: Throwable) {
             val close = draft.closeWindow
             drafts.finish(draft, null)
             close()
-            ActionToolbarImpl.updateAllToolbarsImmediately()
+            refreshToolbars()
             throw error
         }
     }

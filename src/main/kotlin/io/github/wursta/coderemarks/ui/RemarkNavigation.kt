@@ -26,11 +26,11 @@ internal class RemarkNavigation(private val project: Project) {
                 val path = Path.of(base).resolve(remark.path).normalize()
                 if (projectRelativePath(base, path.toString()) == null) return
                 val file = LocalFileSystem.getInstance().findFileByNioFile(path) ?: return
-                ReadAction.run<RuntimeException> {
-                    val document = FileDocumentManager.getInstance().getDocument(file) ?: return@run
+                descriptor = ReadAction.nonBlocking<OpenFileDescriptor?> {
+                    val document = FileDocumentManager.getInstance().getDocument(file) ?: return@nonBlocking null
                     val line = (remark.startLine - 1).coerceIn(0, document.lineCount - 1)
-                    descriptor = OpenFileDescriptor(project, file, line, 0)
-                }
+                    OpenFileDescriptor(project, file, line, 0)
+                }.expireWith(project).executeSynchronously()
             }
             override fun onSuccess() {
                 if (project.isDisposed) return

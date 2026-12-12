@@ -8,6 +8,8 @@ import com.intellij.diff.tools.fragmented.UnifiedDiffViewer
 import com.intellij.diff.tools.util.DiffDataKeys
 import com.intellij.diff.tools.util.side.TwosideTextDiffViewer
 import com.intellij.diff.tools.util.side.OnesideTextDiffViewer
+import com.intellij.diff.util.LineCol
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.diff.util.Side
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.CommonDataKeys
@@ -87,7 +89,8 @@ object EditorContext {
         // Revision metadata preserves the old path when a file was renamed or deleted.
         val path = content.getUserData(DiffVcsDataKeys.REVISION_INFO)?.first?.path
             ?: content.highlightFile?.takeIf { it.isInLocalFileSystem }?.path
-            ?: content.getOpenFileDescriptor(lines.first)?.file?.takeIf { it.isInLocalFileSystem }?.path
+            ?: (content.getNavigatable(LineCol(lines.first, 0)) as? OpenFileDescriptor)
+                ?.file?.takeIf { it.isInLocalFileSystem }?.path
         return context(root, requireNotNull(path) { CodeRemarksBundle.message("error.diff.path") },
             content.document, lines, contentSource(content, side))
     }

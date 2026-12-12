@@ -2,6 +2,9 @@ package io.github.wursta.coderemarks.editor
 
 import com.intellij.diff.DiffVcsDataKeys
 import com.intellij.diff.contents.DocumentContent
+import com.intellij.diff.util.LineCol
+import com.intellij.openapi.fileEditor.OpenFileDescriptor
+import com.intellij.openapi.project.Project
 import com.intellij.diff.util.Side
 import com.intellij.openapi.editor.impl.DocumentImpl
 import com.intellij.openapi.editor.Editor
@@ -135,6 +138,38 @@ class EditorContextTest {
         assertThrows(IllegalArgumentException::class.java) {
             EditorContext.fromContent("/project", content("/project/A.php"), 0..99, null)
         }
+    }
+
+    @Test fun `navigation descriptor supplies local path when revision and highlight metadata are absent`() {
+        val snapshot = content("/project/Current.php")
+        val local = object : LightVirtualFile("Current.php") {
+            override fun isInLocalFileSystem() = true
+            override fun getPath() = "/project/Current.php"
+        }
+        val project = Proxy.newProxyInstance(Project::class.java.classLoader, arrayOf(Project::class.java)) { _, method, _ ->
+            when (method.name) {
+                "isDisposed" -> false
+                "toString" -> "test project"
+                else -> error(method.name)
+            }
+        } as Project
+        var position: LineCol? = null
+        val navigatable = object : UserDataHolderBase(), DocumentContent {
+            override fun getDocument() = snapshot.document
+            override fun getContentType(): FileType? = null
+            override fun getNavigatable(requested: LineCol): OpenFileDescriptor {
+                position = requested
+                return OpenFileDescriptor(project, local)
+            }
+        }
+        val result = EditorContext.fromContent("/project", navigatable, 1..2, Side.RIGHT)
+        assertEquals("Current.php", result.path)
+        assertEquals(1, position?.line)
+        assertEquals(0, position?.column)
+        assertEquals(2, result.startLine)
+        assertEquals(3, result.endLine)
+        assertEquals("second\nthird", result.code)
+        assertEquals(RemarkSource.DIFF_NEW, result.source)
     }
 
     @Test fun `local file content identifies current revision without relying on panel position`() {

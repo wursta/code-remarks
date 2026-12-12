@@ -7,6 +7,8 @@ import com.intellij.openapi.wm.ToolWindowFactory
 import com.intellij.ui.content.ContentFactory
 import io.github.wursta.coderemarks.CodeRemarksBundle
 
+// Inherit JVM default methods directly instead of generating legacy delegation bridges.
+@JvmDefaultWithoutCompatibility
 class RemarksToolWindowFactory : ToolWindowFactory, DumbAware {
     override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {
         toolWindow.setAdditionalGearActions(com.intellij.openapi.actionSystem.DefaultActionGroup(

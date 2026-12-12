@@ -16,7 +16,8 @@ import com.intellij.openapi.editor.event.SelectionEvent
 import com.intellij.openapi.editor.event.SelectionListener
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.actionSystem.ActionToolbar
-import com.intellij.openapi.actionSystem.impl.ToolbarUtils
+import com.intellij.openapi.actionSystem.ActionToolbarListener
+import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.ui.HintHint
 import com.intellij.ui.LightweightHint
@@ -41,6 +42,7 @@ class SelectionButtonListener : EditorFactoryListener {
 
 @Service(Service.Level.PROJECT)
 class SelectionButtonService(private val project: Project) : Disposable {
+    private var toolbarLifetime: Disposable? = null
     private var hint: LightweightHint? = null
     private var hintEditor: Editor? = null
     private var mouseEditor: Editor? = null
@@ -88,15 +90,26 @@ class SelectionButtonService(private val project: Project) : Disposable {
         val manager = ActionManager.getInstance()
         val version = selectionVersion
         var shown = false
-        ToolbarUtils.createImmediatelyUpdatedToolbar(DefaultActionGroup(manager.getAction("CodeRemarks.Add")),
-            "CodeRemarks.Selection", editor.contentComponent, true) { toolbar ->
-            if (!shown && version == selectionVersion && !disposed && !project.isDisposed &&
-                !editor.isDisposed && editor.selectionModel.hasSelection() &&
-                project.getServiceIfCreated(RemarkDraftService::class.java)?.isOpen != true) {
-                shown = true
-                showToolbar(editor, toolbar)
+        val lifetime = Disposer.newDisposable("CodeRemarks selection toolbar")
+        toolbarLifetime = lifetime
+        Disposer.register(this, lifetime)
+        val toolbar = manager.createActionToolbar("CodeRemarks.Selection",
+            DefaultActionGroup(manager.getAction("CodeRemarks.Add")), true)
+        toolbar.targetComponent = editor.contentComponent
+        if (toolbar is Disposable) Disposer.register(lifetime, toolbar)
+        toolbar.addListener(object : ActionToolbarListener {
+            override fun actionsUpdated() {
+                if (!shown && version == selectionVersion && !disposed && !project.isDisposed &&
+                    !editor.isDisposed && mouseEditor == null && editor.contentComponent.isShowing &&
+                    editor.contentComponent.hasFocus() && editor.selectionModel.hasSelection() &&
+                    editor.caretModel.caretCount == 1 && toolbar.hasVisibleActions() &&
+                    project.getServiceIfCreated(RemarkDraftService::class.java)?.isOpen != true) {
+                    shown = true
+                    showToolbar(editor, toolbar)
+                }
             }
-        }
+        }, lifetime)
+        toolbar.updateActionsAsync()
     }
 
     private fun showToolbar(editor: Editor, toolbar: ActionToolbar) {
@@ -131,6 +144,8 @@ class SelectionButtonService(private val project: Project) : Disposable {
         hint?.hide()
         hint = null
         hintEditor = null
+        toolbarLifetime?.let(Disposer::dispose)
+        toolbarLifetime = null
     }
 
     override fun dispose() { disposed = true; hide(); mouseEditor = null }
