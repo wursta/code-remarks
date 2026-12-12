@@ -1,0 +1,37 @@
+<idea-plugin url="https://github.com/wursta/code-remarks">
+    <id>io.github.wursta.coderemarks</id>
+    <name>Code Remarks</name>
+    <resource-bundle>messages.CodeRemarksBundle</resource-bundle>
+    <vendor url="https://github.com/wursta">wursta</vendor>
+    <description><![CDATA[
+        <p>Collect local code review remarks in your IntelliJ-based IDE and copy them into a single message for your AI coding agent.</p>
+        <ul>
+            <li>Add remarks to a line or selected code in the editor and Git Diff.</li>
+            <li>Keep code snapshots alongside your comments.</li>
+            <li>Search remarks, group them by file, and manage active and resolved remarks.</li>
+            <li>Copy all active remarks with file paths, line numbers, and code snippets.</li>
+            <li>Customize the introduction included in the copied message.</li>
+        </ul>
+        <p>Remarks are stored locally in the project's IDE workspace. The plugin does not send them over the network or modify source code.</p>
+        <p>Requires IntelliJ Platform 2026.1 or newer. Runtime compatibility has been verified in PhpStorm 2026.1. The interface follows the IDE language, with English and Russian translations.</p>
+        <p>Usage instructions and feedback: <a href="https://github.com/wursta/code-remarks">GitHub</a>.</p>
+    ]]></description>
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.vcs</depends>
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationConfigurable parentId="tools" id="io.github.wursta.coderemarks.settings"
+                                 displayName="Code Remarks"
+                                 instance="io.github.wursta.coderemarks.ui.RemarksSettingsConfigurable"/>
+        <editorFactoryListener implementation="io.github.wursta.coderemarks.editor.SelectionButtonListener"/>
+        <toolWindow id="Code Remarks" anchor="right" icon="/icons/remarks.svg"
+                    factoryClass="io.github.wursta.coderemarks.ui.RemarksToolWindowFactory"/>
+    </extensions>
+    <actions>
+        <action id="CodeRemarks.Add" class="io.github.wursta.coderemarks.editor.AddRemarkAction"
+                icon="AllIcons.General.Balloon">
+            <add-to-group group-id="Floating.CodeToolbar" anchor="last"/>
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <add-to-group group-id="Diff.EditorPopupMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>
