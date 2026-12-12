@@ -1,0 +1,27 @@
+.github/workflows/build.yml
+  s_ea5965b7a27ad1::t_034bff82382e76 58-76
+AGENTS.md
+  s_ea5965b7a27ad1::t_011ffa645115a8 49-50
+Makefile
+  s_ea5965b7a27ad1::t_a0bf07872131ff 18,31,51-53
+README.md
+  s_ea5965b7a27ad1::t_fe3f1e27770974 70,109,111
+build.gradle.kts
+  s_ea5965b7a27ad1::t_0acd609a3edd2c 53-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "bc7e5a7e7b7ef0a0b43c7ef2bad10c95d58d423e",
+  "prompts": {},
+  "sessions": {
+    "s_ea5965b7a27ad1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26ab4-38d0-7701-94ab-c6a30dc85d96",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
