@@ -54,6 +54,8 @@ intellijPlatform {
         // Reuse the installed build IDE; CI pins it to PhpStorm 2026.1.
         ides { local(idePath) }
         freeArgs.add("-offline")
+        // Keep the default handling of missing layout JARs without repetitive warnings.
+        freeArgs.addAll("-missing-layout-classpath-file", "skip-silently")
     }
     pluginConfiguration {
         ideaVersion {
