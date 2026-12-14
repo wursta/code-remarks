@@ -148,7 +148,7 @@ class RemarksPanel(private val project: Project) : JPanel(BorderLayout()), Dispo
         minimumSize = JBUI.emptySize()
         tree.isRootVisible = false; tree.showsRootHandles = true; tree.rowHeight = 0
         tree.isEditable = false
-        // The wrapped preview stays inside the viewport; overflow hints would cover the scrollbar.
+        // The single-line preview stays inside the viewport; overflow hints would cover the scrollbar.
         tree.setExpandableItemsEnabled(false)
         tree.scrollsOnExpand = false
         tree.expandsSelectedPaths = false

@@ -61,7 +61,8 @@ class RemarksRendererTest {
                     verifySplitter()
                     val tree = JTree()
                     val renderer = RemarkTreeRenderer()
-                    verifyWidthChange(renderer)
+                    Files.createDirectories(Path.of("build/ui-previews"))
+                    verifyWidthChange(renderer, name, scale)
                     for (width in listOf(240, 520)) {
                         val tabs = StatusTabs(JPanel(), JPanel()).apply {
                             this.font = font.deriveFont(font.size2D * scale)
@@ -163,24 +164,89 @@ class RemarksRendererTest {
         }
     }
 
-    private fun verifyWidthChange(renderer: RemarkTreeRenderer) {
-        val model = RemarksTreeModel().apply {
-            sync(listOf(Remark(id = "resize", path = "src/Example.php", text = "Проверить обработку ошибки клиента")), true)
-        }
+    private fun verifyWidthChange(renderer: RemarkTreeRenderer, theme: String, scale: Float) {
+        val items = listOf(
+            Remark(id = "standalone", path = "src/Single.php", text = "Long preview text ".repeat(40)),
+            Remark(id = "nested", path = "src/Expanded.php", text = "First\nsecond\tline"),
+            Remark(id = "empty", path = "src/Expanded.php", text = ""),
+            Remark(id = "collapsed1", path = "src/Collapsed.php", text = "Short"),
+            Remark(id = "collapsed2", path = "src/Collapsed.php", text = "Another")
+        )
+        val model = RemarksTreeModel().apply { sync(items, true) }
+        val paintedTexts = mutableListOf<String>()
+        val previewLabel = renderer.javaClass.getDeclaredField("preview").apply { isAccessible = true }.get(renderer) as JLabel
+        previewLabel.setUI(object : com.intellij.ide.ui.laf.darcula.ui.DarculaLabelUI() {
+            override fun paintEnabledText(label: JLabel, graphics: java.awt.Graphics, value: String, x: Int, y: Int) {
+                if (label.text.startsWith("Long")) paintedTexts.add(value)
+                super.paintEnabledText(label, graphics, value, x, y)
+            }
+        })
+        val paintedWidths = mutableListOf<Int>()
+        val paintingRenderer = object : JPanel(java.awt.BorderLayout()) {
+            override fun paintChildren(g: java.awt.Graphics) {
+                paintedWidths.add(x + width)
+                doLayout()
+                super.paintChildren(g)
+            }
+        }.apply { add(renderer) }
         val tree = JTree(model).apply {
+            setUI(com.intellij.ui.tree.ui.DefaultTreeUI())
             isRootVisible = false; rowHeight = 0
-            cellRenderer = renderer
-            setSize(JBUI.scale(520), JBUI.scale(300))
+            cellRenderer = javax.swing.tree.TreeCellRenderer { currentTree, value, selected, expanded, leaf, row, focus ->
+                renderer.getTreeCellRendererComponent(currentTree, value, selected, expanded, leaf, row, focus)
+                paintingRenderer.preferredSize = renderer.preferredSize
+                paintingRenderer
+            }
+            setSize(JBUI.scale(520), JBUI.scale(400))
         }
-        fun resize(width: Int): Int {
-            tree.setSize(JBUI.scale(width), JBUI.scale(300))
+        val expanded = javax.swing.tree.TreePath(model.groupNode("src/Expanded.php")!!.path)
+        val collapsed = javax.swing.tree.TreePath(model.groupNode("src/Collapsed.php")!!.path)
+        val selected = javax.swing.tree.TreePath(model.remarkNode("nested")!!.path)
+        tree.expandPath(expanded)
+        tree.collapsePath(collapsed)
+        tree.selectionPath = selected
+        val heights = mutableMapOf<Any, Int>()
+        for (width in listOf(520, 240, 520)) {
+            tree.setSize(JBUI.scale(width), JBUI.scale(400))
             tree.dispatchEvent(java.awt.event.ComponentEvent(tree, java.awt.event.ComponentEvent.COMPONENT_RESIZED))
-            return tree.getRowBounds(0).height
+            layout(tree)
+            val image = BufferedImage(tree.width, tree.height, BufferedImage.TYPE_INT_ARGB)
+            val graphics = image.createGraphics()
+            paintedWidths.clear()
+            paintedTexts.clear()
+            tree.paint(graphics)
+            graphics.dispose()
+            assertTrue("Actual painted rows must fit the current viewport: $paintedWidths at ${tree.width}",
+                paintedWidths.isNotEmpty() && paintedWidths.all { it <= tree.width })
+            assertTrue("Native label UI must paint an ellipsis for overflow: $paintedTexts",
+                paintedTexts.isNotEmpty() && paintedTexts.all { it.endsWith("...") || it.endsWith("…") })
+            for (row in 0 until tree.rowCount) {
+                val node = tree.getPathForRow(row).lastPathComponent as DefaultMutableTreeNode
+                val bounds = tree.getRowBounds(row)
+                val previous = heights.putIfAbsent(node, bounds.height)
+                if (previous != null) assertEquals("Resizing must preserve row height", previous, bounds.height)
+                renderer.getTreeCellRendererComponent(tree, node, tree.isRowSelected(row), tree.isExpanded(row), node.isLeaf, row, false)
+                // Match the native full-width tree renderer's painting area.
+                renderer.setSize(tree.width - bounds.x, bounds.height)
+                layout(renderer)
+                if (node.userObject is Remark) {
+                    val preview = renderer.javaClass.getDeclaredField("preview").apply { isAccessible = true }.get(renderer) as JLabel
+                    assertEquals(previewText((node.userObject as Remark).text), preview.text)
+                    assertTrue("Preview must fit its reserved line", preview.height >= preview.getFontMetrics(preview.font).height)
+                    val trailing = renderer.javaClass.getDeclaredField("trailing").apply { isAccessible = true }.get(renderer) as JLabel
+                    assertTrue("Quick action must remain inside the row", trailing.x + trailing.width <= renderer.width)
+                    assertTrue("Quick action must keep its width", trailing.width >= JBUI.scale(28))
+                }
+            }
+            assertEquals(selected, tree.selectionPath)
+            assertTrue(tree.isExpanded(expanded))
+            assertFalse(tree.isExpanded(collapsed))
+            assertEquals(items[0].text, (model.remarkNode("standalone")!!.userObject as Remark).text)
+            ImageIO.write(image, "png", Path.of("build/ui-previews/resize-$theme-$width-${scale.toInt()}x.png").toFile())
         }
-        val wide = resize(520)
-        val narrow = resize(240)
-        assertTrue("Narrow rows must grow to fit the second comment line", narrow > wide)
-        assertEquals("Widening must remove empty quote height", wide, resize(520))
+        val groupHeight = heights.getValue(model.groupNode("src/Expanded.php")!!)
+        assertTrue(groupHeight < heights.getValue(model.remarkNode("nested")!!))
+        assertEquals(heights.getValue(model.remarkNode("nested")!!), heights.getValue(model.remarkNode("empty")!!))
     }
 
     private fun verifyHierarchy(renderer: RemarkTreeRenderer, tree: JTree) {
@@ -249,12 +315,12 @@ class RemarksRendererTest {
                     assertNotEquals(component.background.rgb, image.getRGB(origin.x + offset, origin.y))
                 assertEquals(component.background.rgb, image.getRGB(origin.x + JBUI.scale(2), origin.y))
                 val comments = labels(quote).filter { it.isVisible }
-                assertTrue(comments.isNotEmpty())
+                assertEquals(1, comments.size)
                 comments.forEach {
                     assertEquals(com.intellij.util.ui.UIUtil.getLabelFont(), it.font)
                     assertTrue("Comment contrast must remain readable", contrast(it.foreground, component.background) >= 4.5)
                     assertNotEquals(com.intellij.util.ui.UIUtil.getTreeForeground(), it.foreground)
-                    assertTrue(it.getFontMetrics(it.font).stringWidth(it.text) <= it.width)
+                    assertFalse(it.text.contains('\n'))
                 }
             } else {
                 assertEquals(com.intellij.util.ui.UIUtil.getTreeForeground(), title.foreground)

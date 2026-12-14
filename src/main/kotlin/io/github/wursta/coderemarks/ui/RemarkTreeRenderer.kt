@@ -6,16 +6,11 @@ import com.intellij.ui.ColorUtil
 import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
-import com.intellij.util.ui.tree.TreeUtil
 import io.github.wursta.coderemarks.CodeRemarksBundle
 import io.github.wursta.coderemarks.Remark
 import io.github.wursta.coderemarks.RemarkSource
 import java.awt.*
-import java.awt.event.ComponentAdapter
-import java.awt.event.ComponentEvent
-import java.awt.font.LineBreakMeasurer
 import java.awt.font.TextAttribute
-import java.text.AttributedString
 import javax.swing.*
 import javax.swing.tree.DefaultMutableTreeNode
 import javax.swing.tree.TreeCellRenderer
@@ -23,21 +18,10 @@ import javax.swing.tree.TreeCellRenderer
 internal fun secondaryFont(): Font = UIUtil.getLabelFont().let { it.deriveFont(it.size2D * 0.9f) }
 
 internal class RemarkTreeRenderer : JPanel(BorderLayout(JBUI.scale(6), 0)), TreeCellRenderer {
-    private var observedTree: JTree? = null
-    private var observedWidth = -1
-    private val widthListener = object : ComponentAdapter() {
-        override fun componentResized(event: ComponentEvent) {
-            val tree = event.component as JTree
-            if (tree.width != observedWidth) {
-                observedWidth = tree.width
-                tree.ui?.let { TreeUtil.invalidateCacheAndRepaint(it) }
-            }
-        }
-    }
     private val icon = JBLabel()
     private val title = JBLabel()
     private val coordinates = JBLabel()
-    private val preview = arrayOf(JBLabel(), JBLabel())
+    private val preview = JBLabel()
     private var nested = false
     private var fileGroup = false
     private var separator = false
@@ -66,7 +50,7 @@ internal class RemarkTreeRenderer : JPanel(BorderLayout(JBUI.scale(6), 0)), Tree
     }.apply {
         isOpaque = false
         border = JBUI.Borders.emptyLeft(10)
-        add(preview[0], BorderLayout.NORTH); add(preview[1], BorderLayout.CENTER)
+        add(preview, BorderLayout.CENTER)
     }
     private val heading = JPanel(BorderLayout(JBUI.scale(8), 0)).apply {
         isOpaque = false; add(title, BorderLayout.CENTER); add(coordinates, BorderLayout.EAST)
@@ -86,7 +70,7 @@ internal class RemarkTreeRenderer : JPanel(BorderLayout(JBUI.scale(6), 0)), Tree
 
     init {
         border = JBUI.Borders.empty(6, 6)
-        (listOf(icon, title, coordinates, trailing) + preview).forEach { it.putClientProperty("html.disable", true) }
+        listOf(icon, title, coordinates, trailing, preview).forEach { it.putClientProperty("html.disable", true) }
         icon.verticalAlignment = SwingConstants.TOP
         trailing.verticalAlignment = SwingConstants.TOP
         trailing.horizontalAlignment = SwingConstants.CENTER
@@ -113,12 +97,6 @@ internal class RemarkTreeRenderer : JPanel(BorderLayout(JBUI.scale(6), 0)), Tree
 
     override fun getTreeCellRendererComponent(tree: JTree, value: Any?, selected: Boolean, expanded: Boolean,
         leaf: Boolean, row: Int, hasFocus: Boolean): Component {
-        if (observedTree !== tree) {
-            observedTree?.removeComponentListener(widthListener)
-            observedTree = tree
-            observedWidth = tree.width
-            tree.addComponentListener(widthListener)
-        }
         val node = value as DefaultMutableTreeNode
         val item = node.userObject
         val normalFont = UIUtil.getLabelFont()
@@ -133,10 +111,10 @@ internal class RemarkTreeRenderer : JPanel(BorderLayout(JBUI.scale(6), 0)), Tree
         separator = node.parent?.parent == null && node.parent?.getIndex(node) != 0 && node.parent != null
         background = if (selected) ColorUtil.mix(UIUtil.getTreeBackground(),
             UIUtil.getTreeSelectionBackground(false), 0.25) else UIUtil.getTreeBackground()
-        (listOf(title, coordinates, trailing) + preview).forEach { it.font = normalFont; it.foreground = foreground }
+        listOf(title, coordinates, trailing, preview).forEach { it.font = normalFont; it.foreground = foreground }
         val metadataColor = ColorUtil.mix(foreground, background, .22)
         coordinates.foreground = metadataColor
-        preview.forEach { it.foreground = ColorUtil.mix(foreground, background, .12) }
+        preview.foreground = ColorUtil.mix(foreground, background, .12)
         quoteColor = ColorUtil.mix(background, foreground, .32)
         separatorColor = ColorUtil.mix(UIUtil.getTreeBackground(), foreground, .12)
         if (fileHeading) title.font = normalFont.deriveFont(mapOf(TextAttribute.WEIGHT to TextAttribute.WEIGHT_SEMIBOLD))
@@ -149,11 +127,10 @@ internal class RemarkTreeRenderer : JPanel(BorderLayout(JBUI.scale(6), 0)), Tree
         coordinates.text = ""
         trailing.text = ""
         trailing.icon = null
-        preview.forEach { it.text = ""; it.isVisible = false }
+        preview.text = ""
         val indent = (UIManager.getInt("Tree.leftChildIndent") + UIManager.getInt("Tree.rightChildIndent"))
             .coerceAtLeast(JBUI.scale(16)) * node.level
         val available = (tree.width - indent - JBUI.scale(8)).coerceAtLeast(0)
-        var lines = 0
         when (item) {
             is FileGroup -> {
                 getAccessibleContext().accessibleName = CodeRemarksBundle.message("group.accessible", item.path, item.count.toString())
@@ -173,17 +150,10 @@ internal class RemarkTreeRenderer : JPanel(BorderLayout(JBUI.scale(6), 0)), Tree
                 }
                 icon.icon = if (standalone) fileIcon(item.path) else null
                 trailing.icon = if (item.resolved) AllIcons.Actions.Rollback else AllIcons.Actions.Checked
-                val iconSpace = if (icon.isVisible) (icon.icon?.iconWidth ?: 0) + JBUI.scale(6) else 0
-                val contentWidth = (available - JBUI.scale(12 + 6 + 28 + 10) - iconSpace).coerceAtLeast(0)
-                val wrapped = previewLines(item.text, tree.getFontMetrics(normalFont), contentWidth)
-                lines = wrapped.size
-                preview.forEachIndexed { index, label ->
-                    label.text = wrapped.getOrNull(index) ?: ""
-                    label.isVisible = index < wrapped.size
-                }
+                preview.text = previewText(item.text)
             }
         }
-        previewBody.isVisible = lines > 0
+        previewBody.isVisible = item is Remark
         val countMetrics = tree.getFontMetrics(trailing.font)
         trailing.preferredSize = if (fileGroup)
             Dimension(maxOf(JBUI.scale(28), countMetrics.stringWidth(trailing.text) + JBUI.scale(8)), countMetrics.height + JBUI.scale(4))
@@ -191,7 +161,8 @@ internal class RemarkTreeRenderer : JPanel(BorderLayout(JBUI.scale(6), 0)), Tree
         val metrics = tree.getFontMetrics(normalFont)
         val headerHeight = maxOf(tree.getFontMetrics(title.font).height, trailing.preferredSize.height)
         preferredSize = Dimension(available, maxOf(JBUI.scale(32),
-            JBUI.scale(padding * 2 + if (lines > 0) 5 else 0) + headerHeight + metrics.height * lines))
+            JBUI.scale(padding * 2 + if (item is Remark) 5 else 0) + headerHeight +
+                (if (item is Remark) metrics.height else 0)))
         return this
     }
 
@@ -200,24 +171,4 @@ internal class RemarkTreeRenderer : JPanel(BorderLayout(JBUI.scale(6), 0)), Tree
 
 private val previewWhitespace = Regex("\\s+")
 
-internal fun previewLines(text: String, metrics: FontMetrics, width: Int): List<String> {
-    if (width <= 0) return emptyList()
-    val source = text.take(1024).replace(previewWhitespace, " ").trim()
-    if (source.isEmpty()) return emptyList()
-    val attributed = AttributedString(source).apply { addAttribute(TextAttribute.FONT, metrics.font) }
-    val measurer = LineBreakMeasurer(attributed.iterator, metrics.fontRenderContext)
-    val result = mutableListOf<String>()
-    repeat(2) { index ->
-        if (measurer.position >= source.length) return result
-        val start = measurer.position
-        measurer.nextLayout(width.toFloat())
-        var line = source.substring(start, measurer.position).trim()
-        if (index == 1 && (measurer.position < source.length || text.length > 1024)) {
-            while (line.isNotEmpty() && metrics.stringWidth("$line…") > width)
-                line = line.substring(0, line.offsetByCodePoints(line.length, -1))
-            line += "…"
-        }
-        result.add(line)
-    }
-    return result
-}
+internal fun previewText(text: String): String = text.replace(previewWhitespace, " ").trim()
