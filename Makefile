@@ -15,7 +15,7 @@ else
 GRADLE := ./gradlew
 endif
 
-.PHONY: help test build zip run-ide check verify-plugin clean
+.PHONY: help test build zip run-ide check verify-plugin sign-plugin verify-signature clean
 
 help:
 	@printf '%s\n' \
@@ -29,6 +29,8 @@ help:
 	  '  run-ide  Launch the sandbox IDE' \
 	  '  check    Run Gradle verification tasks' \
 	  '  verify-plugin  Check binary compatibility against IDE_PATH' \
+	  '  sign-plugin  Build and sign the plugin ZIP using .signing/ credentials' \
+	  '  verify-signature  Sign the plugin ZIP and verify its signature' \
 	  '  clean    Remove build output' \
 	  '' \
 	  'AI=1 suppresses command echo and Gradle progress output; errors remain visible.'
@@ -50,6 +52,14 @@ check:
 
 verify-plugin:
 	$(GRADLE) verifyPlugin
+
+sign-plugin:
+	@test -n "$$PLUGIN_SIGNING_PASSWORD" || { echo 'Set PLUGIN_SIGNING_PASSWORD before signing.' >&2; exit 1; }
+	$(GRADLE) signPlugin
+
+verify-signature:
+	@test -n "$$PLUGIN_SIGNING_PASSWORD" || { echo 'Set PLUGIN_SIGNING_PASSWORD before signing.' >&2; exit 1; }
+	$(GRADLE) verifyPluginSignature
 
 clean:
 	$(GRADLE) clean

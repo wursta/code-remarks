@@ -50,6 +50,15 @@ java {
 intellijPlatform {
     buildSearchableOptions = false
     instrumentCode = false
+    signing {
+        privateKeyFile = layout.projectDirectory.file(
+            providers.environmentVariable("PLUGIN_SIGNING_KEY_FILE").orElse(".signing/private.pem")
+        )
+        certificateChainFile = layout.projectDirectory.file(
+            providers.environmentVariable("PLUGIN_SIGNING_CERTIFICATE_FILE").orElse(".signing/chain.crt")
+        )
+        password = providers.environmentVariable("PLUGIN_SIGNING_PASSWORD")
+    }
     pluginVerification {
         // Reuse the installed build IDE; CI pins it to PhpStorm 2026.1.
         ides { local(idePath) }
@@ -63,6 +72,14 @@ intellijPlatform {
             untilBuild = provider { null }
         }
     }
+}
+
+tasks.processResources {
+    from("LICENSE") { into("META-INF") }
+}
+
+tasks.verifyPluginSignature {
+    inputArchiveFile = tasks.signPlugin.flatMap { it.signedArchiveFile }
 }
 
 tasks.test {

@@ -2,7 +2,7 @@
     <id>io.github.wursta.coderemarks</id>
     <name>Code Remarks</name>
     <resource-bundle>messages.CodeRemarksBundle</resource-bundle>
-    <vendor url="https://github.com/wursta">wursta</vendor>
+    <vendor url="https://github.com/wursta" email="wursta@gmail.com">wursta</vendor>
     <description><![CDATA[
         <p>Collect local code review remarks in your IntelliJ-based IDE and copy them into a single message for your AI coding agent.</p>
         <ul>
@@ -16,6 +16,9 @@
         <p>Requires IntelliJ Platform 2026.1 or newer. Runtime compatibility has been verified in PhpStorm 2026.1. The interface follows the IDE language, with English and Russian translations.</p>
         <p>Usage instructions and feedback: <a href="https://github.com/wursta/code-remarks">GitHub</a>.</p>
     ]]></description>
+    <change-notes><![CDATA[
+        <p>Initial release of Code Remarks. See the plugin description for the main features.</p>
+    ]]></change-notes>
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.vcs</depends>
     <extensions defaultExtensionNs="com.intellij">

@@ -102,6 +102,32 @@ Gradle downloads dependencies on the first run. It does not download additional 
 
 The plugin ZIP is written to `build/distributions/`.
 
+## Signing a release
+
+Local signing credentials live in `.signing/`, which is excluded from Git. Generate an encrypted RSA key and a self-signed certificate once, using your own password in OpenSSL's terminal prompts:
+
+```bash
+umask 077
+mkdir -p .signing
+chmod 700 .signing
+test ! -e .signing/private.pem && openssl genrsa -traditional -aes256 -out .signing/private.pem 4096
+test ! -e .signing/chain.crt && openssl req -new -x509 -sha256 -days 365 -key .signing/private.pem -out .signing/chain.crt -subj '/CN=wursta/emailAddress=wursta@gmail.com'
+```
+
+Do not overwrite an existing key. Back up the key and certificate separately, store the password in a password manager, and renew the certificate before it expires.
+
+In Bash, enter the same password without displaying it or recording it in shell history, then sign and verify:
+
+```bash
+read -r -s -p 'Signing key password: ' PLUGIN_SIGNING_PASSWORD
+export PLUGIN_SIGNING_PASSWORD
+make sign-plugin AI=1
+make verify-signature AI=1
+unset PLUGIN_SIGNING_PASSWORD
+```
+
+`verify-signature` signs the current build before checking it. Upload `build/distributions/code-remarks-<version>-signed.zip` to Marketplace. Regular builds and CI do not require signing credentials. To use credentials stored elsewhere, set `PLUGIN_SIGNING_KEY_FILE` and `PLUGIN_SIGNING_CERTIFICATE_FILE` to their paths. Never commit signing credentials or passwords.
+
 ## Continuous integration
 
 GitHub Actions runs checks, unit tests, and plugin ZIP packaging on pushes and pull requests. The workflow can also be started manually from the Actions tab. New commits cancel older runs for the same event and ref.
