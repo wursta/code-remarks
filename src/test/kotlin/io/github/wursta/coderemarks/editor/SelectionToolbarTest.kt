@@ -77,8 +77,8 @@ class SelectionToolbarTest {
         assertTrue(groups.containsAll(listOf("Floating.CodeToolbar", "EditorPopupMenu", "Diff.EditorPopupMenu")))
     }
 
-    @Test fun `own hint is suppressed in normal editors even before the native toolbar initializes`() {
-        assertFalse(needsSelectionFallback(EditorKind.MAIN_EDITOR, false))
+    @Test fun `main and diff editors use a fallback only when the native toolbar is absent`() {
+        assertTrue(needsSelectionFallback(EditorKind.MAIN_EDITOR, false))
         assertFalse(needsSelectionFallback(EditorKind.MAIN_EDITOR, true))
         assertFalse(needsSelectionFallback(EditorKind.DIFF, true))
         assertTrue(needsSelectionFallback(EditorKind.DIFF, false))

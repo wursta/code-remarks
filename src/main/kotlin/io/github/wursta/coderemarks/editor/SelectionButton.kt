@@ -105,6 +105,7 @@ class SelectionButtonService(private val project: Project) : Disposable {
                 if (version == selectionVersion && !disposed && !project.isDisposed &&
                     !editor.isDisposed && hint?.isVisible == true) {
                     if (mouseEditor != null || !editor.selectionModel.hasSelection() ||
+                        !needsSelectionFallback(editor.editorKind, CodeFloatingToolbar.getToolbar(editor) != null) ||
                         editor.caretModel.caretCount != 1 || !toolbar.hasVisibleActions() ||
                         project.getServiceIfCreated(RemarkDraftService::class.java)?.isOpen == true) {
                         hide()
@@ -176,7 +177,7 @@ internal fun showSelectionToolbar(toolbar: ActionToolbar, lifetime: Disposable,
 }
 
 internal fun needsSelectionFallback(kind: EditorKind, nativeToolbarPresent: Boolean): Boolean =
-    kind == EditorKind.DIFF && !nativeToolbarPresent
+    (kind == EditorKind.MAIN_EDITOR || kind == EditorKind.DIFF) && !nativeToolbarPresent
 
 internal fun selectionButtonLocation(start: Point, end: Point, visible: Rectangle, size: Dimension,
                                     lineHeight: Int, gap: Int = 4): Point? {
