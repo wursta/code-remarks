@@ -1,0 +1,16 @@
+Makefile
+  h_4a6fbce71f4a65 18,29,57-64,66-69,72
+README.md
+  h_4a6fbce71f4a65 119,122,125
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "e9aa9dce16eac3af5d74929e5afc8bef7edf6e68",
+  "prompts": {},
+  "humans": {
+    "h_4a6fbce71f4a65": {
+      "author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
