@@ -1,0 +1,21 @@
+src/main/kotlin/io/github/wursta/coderemarks/editor/SelectionButton.kt
+  s_1789f5b4b5847a::t_974a01fb66de7f 108,180
+src/test/kotlin/io/github/wursta/coderemarks/editor/SelectionToolbarTest.kt
+  s_1789f5b4b5847a::t_86c05e25d4dd34 80-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "59e54f3a8688ade250d50958ac6cc58949486e88",
+  "prompts": {},
+  "sessions": {
+    "s_1789f5b4b5847a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27985-4139-7633-8a24-6eb1c9601572",
+        "model": "unknown"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
