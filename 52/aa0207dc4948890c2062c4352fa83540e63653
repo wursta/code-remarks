@@ -1,0 +1,27 @@
+.gitignore
+  s_ea5965b7a27ad1::t_a65ea5e5e603dd 9
+Makefile
+  s_ea5965b7a27ad1::t_1191e4e166d2ca 18,32-33,56-63
+README.md
+  s_ea5965b7a27ad1::t_f0e1f32247e1ba 105-130
+build.gradle.kts
+  s_ea5965b7a27ad1::t_bb70334b4d5438 53-61,77-84
+src/main/resources/META-INF/plugin.xml
+  s_ea5965b7a27ad1::t_9467a4e0633d12 5,19-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "52aa0207dc4948890c2062c4352fa83540e63653",
+  "prompts": {},
+  "sessions": {
+    "s_ea5965b7a27ad1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26ab4-38d0-7701-94ab-c6a30dc85d96",
+        "model": "unknown"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
