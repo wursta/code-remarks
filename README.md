@@ -1,5 +1,9 @@
 # Code Remarks
 
+[![Build](https://github.com/wursta/code-remarks/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/wursta/code-remarks/actions/workflows/build.yml?query=branch%3Amain)
+[![IntelliJ Platform 2026.1+](https://img.shields.io/badge/IntelliJ%20Platform-2026.1%2B-blue)](#installation)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
+
 Personal code review notes in **IntelliJ-based IDEs**. Leave comments in the editor or Git Diff, then copy all active remarks with their code snippets into a single message for your AI coding agent.
 
 ## Features
