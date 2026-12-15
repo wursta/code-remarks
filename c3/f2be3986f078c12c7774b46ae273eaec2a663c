@@ -1,0 +1,19 @@
+.gitignore
+  s_ea5965b7a27ad1::t_24a76f298958c3 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "c3f2be3986f078c12c7774b46ae273eaec2a663c",
+  "prompts": {},
+  "sessions": {
+    "s_ea5965b7a27ad1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26ab4-38d0-7701-94ab-c6a30dc85d96",
+        "model": "unknown"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
