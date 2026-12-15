@@ -116,17 +116,13 @@ test ! -e .signing/chain.crt && openssl req -new -x509 -sha256 -days 365 -key .s
 
 Do not overwrite an existing key. Back up the key and certificate separately, store the password in a password manager, and renew the certificate before it expires.
 
-In Bash, enter the same password without displaying it or recording it in shell history, then sign and verify:
+Build a release with checks, signing, and signature verification in one command. Make prompts for the key password without displaying it or recording it in shell history:
 
 ```bash
-read -r -s -p 'Signing key password: ' PLUGIN_SIGNING_PASSWORD
-export PLUGIN_SIGNING_PASSWORD
-make sign-plugin AI=1
-make verify-signature AI=1
-unset PLUGIN_SIGNING_PASSWORD
+make release AI=1
 ```
 
-`verify-signature` signs the current build before checking it. Upload `build/distributions/code-remarks-<version>-signed.zip` to Marketplace. Regular builds and CI do not require signing credentials. To use credentials stored elsewhere, set `PLUGIN_SIGNING_KEY_FILE` and `PLUGIN_SIGNING_CERTIFICATE_FILE` to their paths. Never commit signing credentials or passwords.
+`release` runs build checks, creates the signed ZIP, and verifies its signature. Use `make sign-plugin AI=1` to build and sign without checks or signature verification. The existing `make verify-signature AI=1` command builds, signs, and verifies without running build checks. All signing commands also accept an existing `PLUGIN_SIGNING_PASSWORD` environment variable, which is required for non-interactive use. Upload `build/distributions/code-remarks-<version>-signed.zip` to Marketplace. Regular builds and CI do not require signing credentials. To use credentials stored elsewhere, set `PLUGIN_SIGNING_KEY_FILE` and `PLUGIN_SIGNING_CERTIFICATE_FILE` to their paths. Never commit signing credentials or passwords.
 
 ## Continuous integration
 
