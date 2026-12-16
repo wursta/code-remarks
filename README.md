@@ -1,6 +1,7 @@
 # Code Remarks
 
 [![Build](https://github.com/wursta/code-remarks/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/wursta/code-remarks/actions/workflows/build.yml?query=branch%3Amain)
+[![JetBrains Marketplace version](https://img.shields.io/jetbrains/plugin/v/37381?label=Marketplace)](https://plugins.jetbrains.com/plugin/37381-code-remarks)
 [![IntelliJ Platform 2026.1+](https://img.shields.io/badge/IntelliJ%20Platform-2026.1%2B-blue)](#installation)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
 
