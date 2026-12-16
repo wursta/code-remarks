@@ -50,6 +50,9 @@ java {
 intellijPlatform {
     buildSearchableOptions = false
     instrumentCode = false
+    publishing {
+        token = providers.environmentVariable("PUBLISH_TOKEN")
+    }
     signing {
         privateKeyFile = layout.projectDirectory.file(
             providers.environmentVariable("PLUGIN_SIGNING_KEY_FILE").orElse(".signing/private.pem")
@@ -80,6 +83,21 @@ tasks.processResources {
 
 tasks.verifyPluginSignature {
     inputArchiveFile = tasks.signPlugin.flatMap { it.signedArchiveFile }
+}
+
+tasks.publishPlugin {
+    // Publishing must upload the reviewed artifact without rebuilding or signing it.
+    setDependsOn(emptyList<Any>())
+    val preparedArchive = providers.environmentVariable("PLUGIN_ZIP")
+    archiveFiles.setFrom(preparedArchive.map { file(it) })
+    doFirst {
+        require(!preparedArchive.orNull.isNullOrBlank()) {
+            "Specify the prepared signed ZIP with PLUGIN_ZIP=/path/to/plugin.zip."
+        }
+        require(archiveFiles.singleFile.isFile) {
+            "Plugin ZIP not found: ${archiveFiles.singleFile}"
+        }
+    }
 }
 
 tasks.test {

@@ -11,13 +11,23 @@ Use the Makefile targets, which call the checked-in Gradle wrapper, and a local 
 The Makefile defaults to `/Applications/PhpStorm.app` and its bundled Java runtime on macOS:
 
 ```bash
-make help AI=1      # List available commands
-make test AI=1      # Run headless unit tests
-make build AI=1     # Run checks and create the plugin ZIP
-make zip AI=1       # Create the ZIP without running tests
-make check AI=1     # Run Gradle verification tasks
-make clean AI=1     # Remove build output
-make run-ide AI=1   # Launch a sandbox IDE for manual checks
+make help AI=1              # List available commands
+make test AI=1              # Run headless unit tests
+make build AI=1             # Run checks and create the unsigned plugin ZIP
+make zip AI=1               # Create the unsigned ZIP without running tests
+make check AI=1             # Run Gradle verification tasks
+make verify-plugin AI=1     # Check binary compatibility against IDE_PATH
+make sign-plugin AI=1       # Build and sign the ZIP without tests or verification
+make verify-signature AI=1  # Build, sign, and verify the signature without tests
+make release AI=1           # Run checks, tests, Verifier, signing, and signature verification
+make clean AI=1             # Remove build output, including prepared release ZIPs
+make run-ide AI=1           # Launch a sandbox IDE for manual checks
+```
+
+Upload an existing, manually verified release archive with:
+
+```bash
+make publish-plugin AI=1 PLUGIN_ZIP="/path/to/code-remarks-<version>-signed.zip"
 ```
 
 Override `IDE_PATH` and `JAVA_HOME` through environment variables or Make arguments when needed:
@@ -29,6 +39,18 @@ make build AI=1 IDE_PATH=/path/to/IDE JAVA_HOME=/path/to/jdk
 `PHPSTORM_PATH` remains a fallback alias. `IDE_PATH` accepts a macOS app bundle or an IDE installation directory; override `JAVA_HOME` for nonstandard runtime layouts. Other IDE products and newer platforms need runtime verification before claiming support.
 
 Use Gradle directly only for tasks or options not exposed by the Makefile. AI agents MUST pass `--quiet --console=plain` in direct Gradle invocations. Successful commands in quiet mode may produce no output; use the exit code to determine success. The plugin ZIP is written to `build/distributions/`. Gradle downloads dependencies, but automatic IDE and JDK downloads are disabled. JVM bytecode targets Java 21.
+
+`verify-plugin` runs Plugin Verifier in offline mode against the installed `IDE_PATH`; it does not download additional plugin dependencies. Review unresolved dependencies in the reports under `build/reports/pluginVerifier/`. CI pins the verification IDE to PhpStorm 2026.1. A successful check covers that IDE build only and does not establish compatibility with every product or future platform version. Do not weaken verification failure levels or suppress API problems just to make checks pass.
+
+## Release and Publishing Workflow
+
+Before preparing a release, increase `version` in `build.gradle.kts` and update `<change-notes>` in `src/main/resources/META-INF/plugin.xml` in English. Marketplace does not accept a second upload with the same version.
+
+Use this sequence: `make release AI=1` → manually install and verify the signed ZIP → commit changes and merge through a PR → create a GitHub release with that ZIP attached → `make publish-plugin AI=1 PLUGIN_ZIP="..."`. The signed archive is `build/distributions/code-remarks-<version>-signed.zip`. Preserve the exact reviewed archive for both GitHub and Marketplace; do not rebuild or sign it again between those steps. Copy it outside `build/` before running `make clean AI=1` if it is still needed.
+
+`publish-plugin` requires an explicit `PLUGIN_ZIP`, accepts relative or absolute paths, and uploads only that file. It does not build, test, run Plugin Verifier, or sign. The uploaded version and change notes come from the archive, not the current source tree. It uploads to the default Marketplace channel; public availability follows JetBrains approval. A request to prepare a release does not authorize creating a GitHub release or uploading to Marketplace.
+
+Local signing credentials are stored in the ignored `.signing/` directory: `private.pem` and `chain.crt`. Signing commands prompt privately for the key password unless `PLUGIN_SIGNING_PASSWORD` is set. Override file paths with `PLUGIN_SIGNING_KEY_FILE` and `PLUGIN_SIGNING_CERTIFICATE_FILE` when needed. `publish-plugin` prompts privately for the Marketplace token unless `PUBLISH_TOKEN` is set and does not need the signing key or its password. Non-interactive commands require the corresponding secret environment variables. Never print secrets, commit them, put them in command-line arguments, or ask users to paste them into chat. Do not overwrite existing signing credentials during checks; use temporary test credentials and separate output paths when testing signing.
 
 ## Coding Style & Naming Conventions
 
@@ -42,7 +64,7 @@ All user-facing plugin strings MUST use translation resources; do not hardcode t
 
 ## Testing Guidelines
 
-Tests use JUnit 4, with `*Test.kt` filenames and descriptive backtick method names. Cover changed behavior, especially selection boundaries, diff line mapping, persistence compatibility, and export output. No coverage threshold is configured. Run `make test AI=1`; manually verify editor, Git Diff, and tool-window interactions in the sandbox IDE when affected.
+Tests use JUnit 4, with `*Test.kt` filenames and descriptive backtick method names. Cover changed behavior, especially selection boundaries, diff line mapping, persistence compatibility, and export output. No coverage threshold is configured. Run `make test AI=1`; also run `make verify-plugin AI=1` when changing IDE integration or platform dependencies. Manually verify editor, Git Diff, and tool-window interactions in the sandbox IDE when affected. Plugin Verifier does not replace behavior tests or manual UI checks.
 
 ## Commit & Pull Request Guidelines
 
@@ -61,3 +83,5 @@ The default branch `main` is protected in GitHub. All changes MUST go through a 
 ## Configuration & Specifications
 
 Never commit `.idea/workspace.xml`: it contains personal remarks and code snapshots. Keep OpenSpec configuration and artifacts consistent with the English-language requirement above, retaining structural headings and SHALL/MUST keywords.
+
+Keep `.signing/` and `/marketplace/` excluded from Git. The `marketplace/` directory contains local listing artwork and screenshots; these are uploaded separately in Marketplace and are not packaged in the plugin ZIP.
