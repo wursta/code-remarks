@@ -288,7 +288,7 @@ class RemarksPanel(private val project: Project) : JPanel(BorderLayout()), Dispo
         if (remark == null) return
         quickTooltipTarget = target
         val tooltip = RowShortcutTooltip()
-        tooltip.setTitle(CodeRemarksBundle.message(if (remark.resolved) "action.reopen" else "action.resolve"))
+        tooltip.setTitle { CodeRemarksBundle.message(if (remark.resolved) "action.reopen" else "action.resolve") }
             .setShortcut(com.intellij.openapi.keymap.KeymapUtil.getFirstKeyboardShortcutText(PanelShortcut.RESOLVE.shortcuts))
             .installOn(tree)
         tooltip.showFor(event)

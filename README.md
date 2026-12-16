@@ -162,6 +162,8 @@ The ZIP is uploaded to the default Marketplace channel. A successful upload subm
 
 ## Continuous integration
 
+Deferred compatibility and API warnings, their rationale, and review triggers are tracked in [Known warnings](KNOWN_WARNINGS.md).
+
 GitHub Actions runs checks, unit tests, and plugin ZIP packaging on pushes and pull requests. The workflow can also be started manually from the Actions tab. New commits cancel older runs for the same event and ref.
 
 CI builds its Docker environment on the GitHub runner using `.docker/ci/Dockerfile`: Ubuntu 24.04, PhpStorm 2026.1 verified against its official SHA-256 checksum, and the IDE's bundled Java runtime. It runs `make build AI=1` followed by `make verify-plugin AI=1` inside the container. Plugin Verifier checks the ZIP against the installed PhpStorm 2026.1; local runs use `IDE_PATH`, without downloading another IDE or JDK. Plugin Verifier runs in offline mode and does not download additional plugin dependencies; unresolved dependencies must be reviewed in its reports. The verifier tool itself is resolved by Gradle. Compatibility problems and the Gradle plugin’s default API misuse failure levels fail the build. Docker layers and Gradle dependencies are cached between runs. Updating the IDE requires updating both the archive URL and checksum in the Dockerfile.
