@@ -139,11 +139,14 @@ make release AI=1
 
 Prepare and publish an update in separate steps:
 
-1. Increase `version` in `build.gradle.kts` and update `<change-notes>` in `src/main/resources/META-INF/plugin.xml`.
-2. Run `make release AI=1` to build, check, and sign the release.
-3. Install the signed ZIP in your IDE and manually verify the plugin.
-4. Commit the release changes and create a GitHub release with that same signed ZIP attached.
-5. Upload the reviewed ZIP to JetBrains Marketplace:
+Create all work branches from up-to-date `develop` and target `develop` in ordinary PRs. Both `develop` and `main` require PRs. Use the `code-remarks-release` skill for release requests.
+
+1. Increase `version` in `build.gradle.kts` and update `<change-notes>` in `src/main/resources/META-INF/plugin.xml`; merge preparation into `develop` through a PR.
+2. Merge all changes from `develop` into `main` through a release PR using a merge commit. This is the only PR allowed to target `main`.
+3. Check out the resulting `main` commit and run `make release AI=1` to build, check, and sign the release.
+4. Install the signed ZIP in your IDE and manually verify the plugin.
+5. Create a GitHub release targeting that exact `main` commit with the same signed ZIP attached.
+6. Upload the reviewed ZIP to JetBrains Marketplace:
 
 ```bash
 make publish-plugin AI=1 PLUGIN_ZIP="build/distributions/code-remarks-<version>-signed.zip"

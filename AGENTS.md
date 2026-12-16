@@ -44,9 +44,11 @@ Use Gradle directly only for tasks or options not exposed by the Makefile. AI ag
 
 ## Release and Publishing Workflow
 
+Use the `code-remarks-release` skill whenever the user requests a release. Prepare release changes through a branch based on `develop` and a PR into `develop`. Promote all changes from `develop` into `main` through a release PR; this is the only PR allowed to target `main`. Build and publish releases from the resulting `main` commit.
+
 Before preparing a release, increase `version` in `build.gradle.kts` and update `<change-notes>` in `src/main/resources/META-INF/plugin.xml` in English. Marketplace does not accept a second upload with the same version.
 
-Use this sequence: `make release AI=1` → manually install and verify the signed ZIP → commit changes and merge through a PR → create a GitHub release with that ZIP attached → `make publish-plugin AI=1 PLUGIN_ZIP="..."`. The signed archive is `build/distributions/code-remarks-<version>-signed.zip`. Preserve the exact reviewed archive for both GitHub and Marketplace; do not rebuild or sign it again between those steps. Copy it outside `build/` before running `make clean AI=1` if it is still needed.
+Use this sequence: merge release preparation into `develop` → merge the release PR from `develop` into `main` → check out the resulting `main` commit → `make release AI=1` → manually install and verify the signed ZIP → create a GitHub release targeting that exact `main` commit with that ZIP attached → `make publish-plugin AI=1 PLUGIN_ZIP="..."`. The signed archive is `build/distributions/code-remarks-<version>-signed.zip`. Preserve the exact reviewed archive for both GitHub and Marketplace; do not rebuild or sign it again between those steps. Copy it outside `build/` before running `make clean AI=1` if it is still needed.
 
 `publish-plugin` requires an explicit `PLUGIN_ZIP`, accepts relative or absolute paths, and uploads only that file. It does not build, test, run Plugin Verifier, or sign. The uploaded version and change notes come from the archive, not the current source tree. It uploads to the default Marketplace channel; public availability follows JetBrains approval. A request to prepare a release does not authorize creating a GitHub release or uploading to Marketplace.
 
@@ -72,13 +74,15 @@ AI agents MUST obtain explicit user confirmation of the exact branch name before
 
 All new commits MUST follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): `<type>[optional scope][!]: <description>`. Use English, concise imperative descriptions, and one coherent change per commit. Use `feat` for new features, `fix` for bug fixes, and appropriate types such as `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, or `chore` for other changes. Mark breaking changes with `!` before the colon or a `BREAKING CHANGE:` footer that explains the incompatibility.
 
-Conventional Commits defines commit messages, not branch names. As a repository-specific extension, all new branches MUST use `<type>/<short-description>`, with the same types as commits and an English lowercase kebab-case description, for example `feat/markdown-export`, `fix/diff-line-mapping`, or `docs/commit-conventions`.
+Create every new work branch from the up-to-date `develop` branch. All ordinary PRs MUST target `develop`. The sole exception is the release promotion PR from the existing `develop` branch into `main`, handled by `code-remarks-release`.
+
+Conventional Commits defines commit messages, not branch names. As a repository-specific extension, all new work branches MUST use `<type>/<short-description>`, with the same types as commits and an English lowercase kebab-case description, for example `feat/markdown-export`, `fix/diff-line-mapping`, or `docs/commit-conventions`.
 
 PRs should explain the behavior change, link relevant issues or OpenSpec changes, and report test results. Include screenshots for UI changes and the diff view and selected side for diff-related fixes.
 
-PR titles MUST also follow the commit message convention so they can be used as squash commit subjects. The `Conventions` GitHub Actions workflow validates the source branch name, PR title, and every commit in each PR, including after title edits and new pushes. It does not validate existing history outside the PR or direct pushes to the default branch. When squash merging, retain the validated PR title as the commit subject. English language and imperative wording still require human review.
+PR titles MUST also follow the commit message convention so they can be used as squash commit subjects. The `Conventions` GitHub Actions workflow validates the PR route, source branch name (except `develop` for a release PR into `main`), PR title, and every commit in each PR, including after title edits and new pushes. It does not validate existing history outside the PR or direct pushes to the default branch. When squash merging, retain the validated PR title as the commit subject. English language and imperative wording still require human review.
 
-The default branch `main` is protected in GitHub. All changes MUST go through a PR; direct pushes are prohibited, including for administrators. The `Validate branch, commits, and PR title` status check MUST pass, and the PR branch MUST be up to date with `main` before merging. Force pushes to `main` and deletion of `main` are prohibited. Approval from another reviewer is not required. Create a branch following the naming convention above before committing changes intended for `main`.
+Both `develop` and `main` are protected in GitHub. All changes MUST go through a PR; direct pushes are prohibited, including for administrators. The `Validate branch, commits, and PR title` status check MUST pass, and the PR branch MUST be up to date with its target branch before merging. Force pushes to and deletion of either branch are prohibited. Approval from another reviewer is not required. Preserve shared ancestry by using a merge commit rather than squash or rebase merging the release PR. Before the next promotion, bring the previous release merge commit from `main` into `develop` through a work branch and a PR into `develop`. If `main` has diverged, resolve it through a work branch based on `develop` and a PR into `develop` before promotion.
 
 ## Configuration & Specifications
 
