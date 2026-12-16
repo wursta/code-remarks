@@ -126,7 +126,29 @@ Build a release with checks, signing, and signature verification in one command.
 make release AI=1
 ```
 
-`release` runs build checks, creates the signed ZIP, and verifies its signature. Use `make sign-plugin AI=1` to build and sign without checks or signature verification. The existing `make verify-signature AI=1` command builds, signs, and verifies without running build checks. All signing commands also accept an existing `PLUGIN_SIGNING_PASSWORD` environment variable, which is required for non-interactive use. Upload `build/distributions/code-remarks-<version>-signed.zip` to Marketplace. Regular builds and CI do not require signing credentials. To use credentials stored elsewhere, set `PLUGIN_SIGNING_KEY_FILE` and `PLUGIN_SIGNING_CERTIFICATE_FILE` to their paths. Never commit signing credentials or passwords.
+`release` runs build checks and tests, offline Plugin Verifier against `IDE_PATH`, signing, and signature verification. The result is `build/distributions/code-remarks-<version>-signed.zip`. Use `make sign-plugin AI=1` to build and sign without checks or signature verification. The existing `make verify-signature AI=1` command builds, signs, and verifies without running build checks. All signing commands also accept an existing `PLUGIN_SIGNING_PASSWORD` environment variable, which is required for non-interactive use. Regular builds and CI do not require signing credentials. To use credentials stored elsewhere, set `PLUGIN_SIGNING_KEY_FILE` and `PLUGIN_SIGNING_CERTIFICATE_FILE` to their paths. Never commit signing credentials or passwords.
+
+## Publishing an update
+
+Prepare and publish an update in separate steps:
+
+1. Increase `version` in `build.gradle.kts` and update `<change-notes>` in `src/main/resources/META-INF/plugin.xml`.
+2. Run `make release AI=1` to build, check, and sign the release.
+3. Install the signed ZIP in your IDE and manually verify the plugin.
+4. Commit the release changes and create a GitHub release with that same signed ZIP attached.
+5. Upload the reviewed ZIP to JetBrains Marketplace:
+
+```bash
+make publish-plugin AI=1 PLUGIN_ZIP="build/distributions/code-remarks-<version>-signed.zip"
+```
+
+`PLUGIN_ZIP` is required and accepts a relative or absolute path, including a downloaded GitHub release asset. Quote paths containing spaces. Publishing uploads exactly that file, without rebuilding, running tests, or signing it again. The version and change notes come from the supplied ZIP; Marketplace does not accept another upload with the same version. Keep the reviewed archive unchanged between manual verification, GitHub release, and Marketplace upload.
+
+Generate a personal access token in your [Marketplace profile's My Tokens section](https://plugins.jetbrains.com/author/me/tokens). Use the account that can publish updates to Code Remarks. Make prompts for the Marketplace token without displaying it or recording it in shell history, then passes it to Gradle through the command's environment. Publishing does not require the private signing key or its password.
+
+If `PUBLISH_TOKEN` is already set in the environment, Make skips the prompt. It is required for non-interactive publishing. Never commit the token or put it in command-line arguments.
+
+The ZIP is uploaded to the default Marketplace channel. A successful upload submits the update for Marketplace review; it does not bypass approval. Ordinary builds and CI do not publish or require a Marketplace token.
 
 ## Continuous integration
 
