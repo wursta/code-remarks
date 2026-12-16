@@ -20,7 +20,7 @@ internal enum class PanelShortcut(val key: KeyStroke) {
     NAVIGATE(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0)),
     RESOLVE(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0)),
     EDIT(KeyStroke.getKeyStroke(KeyEvent.VK_F2, 0)),
-    DELETE(KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0)),
+    DELETE(KeyStroke.getKeyStroke(if (SystemInfo.isMac) KeyEvent.VK_BACK_SPACE else KeyEvent.VK_DELETE, 0)),
     COPY(menuKey(KeyEvent.VK_C)),
     SEARCH(menuKey(KeyEvent.VK_F));
 
