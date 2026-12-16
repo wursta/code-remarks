@@ -17,7 +17,8 @@
         <p>Usage instructions and feedback: <a href="https://github.com/wursta/code-remarks">GitHub</a>.</p>
     ]]></description>
     <change-notes><![CDATA[
-        <p>Initial release of Code Remarks. See the plugin description for the main features.</p>
+        <p>Added a Copy all active remarks action that supports custom keyboard shortcuts in Settings → Keymap. No shortcut is assigned by default.</p>
+        <p>Copy active remarks from the editor or Git Diff without opening the Code Remarks tool window.</p>
     ]]></change-notes>
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.vcs</depends>
@@ -30,6 +31,9 @@
                     factoryClass="io.github.wursta.coderemarks.ui.RemarksToolWindowFactory"/>
     </extensions>
     <actions>
+        <action id="CodeRemarks.CopyAllActive"
+                class="io.github.wursta.coderemarks.editor.CopyAllActiveRemarksAction"
+                icon="AllIcons.Actions.Copy"/>
         <action id="CodeRemarks.Add" class="io.github.wursta.coderemarks.editor.AddRemarkAction"
                 icon="AllIcons.General.Balloon">
             <add-to-group group-id="Floating.CodeToolbar" anchor="last"/>

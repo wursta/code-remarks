@@ -1,6 +1,9 @@
 package io.github.wursta.coderemarks.ui
 
 import com.intellij.icons.AllIcons
+import com.intellij.ide.HelpTooltip
+import com.intellij.openapi.keymap.Keymap
+import com.intellij.openapi.keymap.KeymapManagerListener
 import com.intellij.ide.ui.LafManagerListener
 import com.intellij.ide.util.PropertiesComponent
 import com.intellij.openapi.Disposable
@@ -33,6 +36,7 @@ import javax.swing.tree.TreeSelectionModel
 
 class RemarksPanel(private val project: Project) : JPanel(BorderLayout()), Disposable {
     private val service = RemarksService.get(project)
+    private val bulkCopy = RemarksCopyService.get(project)
     private val preferences = PropertiesComponent.getInstance(project).also { migrateRemarkPreferences(it::getValue, it::setValue, it::unsetValue) }
     private val navigation = RemarkNavigation(project)
     private var grouped = preferences.getBoolean("io.github.wursta.coderemarks.grouped", true)
@@ -45,10 +49,12 @@ class RemarksPanel(private val project: Project) : JPanel(BorderLayout()), Dispo
     private var query = ""
     private var status = false
     private var hoveredRow = -1
+    private var quickTooltipTarget: Pair<String, Boolean>? = null
+    private var quickTooltipEvent: MouseEvent? = null
     private var items = service.snapshot()
     private val copyAction = uiAction(CodeRemarksBundle.message("action.copy"), AllIcons.Actions.Copy,
-        enabled = { !copying && items.any { !it.resolved } }, showText = true,
-        description = CodeRemarksBundle.message("action.copy.all")) { copyRemarks(items.filterNot { it.resolved }) }
+        enabled = { !copying && bulkCopy.canCopy() }, showText = true,
+        description = CodeRemarksBundle.message("action.copy.all"), shortcuts = activeShortcuts("CodeRemarks.CopyAllActive")) { bulkCopy.copyAllActive() }
     private val details = RemarkDetailsPanel(project, navigation::open, ::copyRemark, ::copyCode,
         service::edit, ::toggleResolved, ::deleteRemark)
     private val tree: Tree = object : Tree(model) {
@@ -57,7 +63,7 @@ class RemarksPanel(private val project: Project) : JPanel(BorderLayout()), Dispo
             val row = rowAt(event.point)
             val item = nodeAt(row)?.userObject
             return if (item is Remark && quickBounds(row)?.contains(event.point) == true) {
-                if (item.resolved) CodeRemarksBundle.message("action.reopen.shortcut") else CodeRemarksBundle.message("action.resolve.shortcut")
+                null
             } else {
                 val bounds = getRowBounds(row) ?: return null
                 val path = when {
@@ -121,7 +127,9 @@ class RemarksPanel(private val project: Project) : JPanel(BorderLayout()), Dispo
             }
         })
         add(object : com.intellij.openapi.project.DumbAwareAction(CodeRemarksBundle.message("action.search"), CodeRemarksBundle.message("action.search"), AllIcons.Actions.Search), RightAlignedToolbarAction {
+            init { registerCustomShortcutSet(PanelShortcut.SEARCH.shortcuts, null) }
             override fun getActionUpdateThread() = ActionUpdateThread.EDT
+            override fun update(event: AnActionEvent) { nativeShortcutHint(event.presentation, this) }
             override fun actionPerformed(event: AnActionEvent) { toggleSearch() }
         })
         add(object : com.intellij.openapi.project.DumbAwareAction(CodeRemarksBundle.message("action.clear.resolved"), CodeRemarksBundle.message("action.clear.resolved"), AllIcons.General.Delete), RightAlignedToolbarAction {
@@ -174,14 +182,19 @@ class RemarksPanel(private val project: Project) : JPanel(BorderLayout()), Dispo
             override fun mouseMoved(event: MouseEvent) {
                 val previous = hoveredRow
                 hoveredRow = rowAt(event.point)
+                quickTooltipEvent = event
+                // Replace tooltip listeners after this mouse event has finished dispatching.
+                SwingUtilities.invokeLater {
+                    if (!disposed && quickTooltipEvent === event) updateQuickTooltip(event)
+                }
                 if (previous != hoveredRow) tree.repaint()
                 tree.cursor = if (nodeAt(hoveredRow)?.userObject is Remark && quickBounds(hoveredRow)?.contains(event.point) == true)
                     Cursor.getPredefinedCursor(Cursor.HAND_CURSOR) else Cursor.getDefaultCursor()
             }
         })
         tree.addMouseListener(object : MouseAdapter() {
-            override fun mouseExited(event: MouseEvent) { hoveredRow = -1; tree.repaint() }
-            override fun mousePressed(event: MouseEvent) { popup(event) }
+            override fun mouseExited(event: MouseEvent) { hoveredRow = -1; clearQuickTooltip(); tree.repaint() }
+            override fun mousePressed(event: MouseEvent) { clearQuickTooltip(); popup(event) }
             override fun mouseReleased(event: MouseEvent) { popup(event) }
             override fun mouseClicked(event: MouseEvent) {
                 if (!SwingUtilities.isLeftMouseButton(event)) return
@@ -193,10 +206,11 @@ class RemarksPanel(private val project: Project) : JPanel(BorderLayout()), Dispo
                 } else if (event.clickCount == 2 && details.current?.id == remark.id) navigation.open(remark)
             }
         })
-        bindTree(KeyEvent.VK_ENTER, "navigate") { selected()?.let(navigation::open) }
-        bindTree(KeyEvent.VK_SPACE, "resolve") { selected()?.let(::toggleResolved) }
-        bindTree(KeyEvent.VK_F2, "edit") { if (selected() != null) details.beginEditing() }
-        bindTree(KeyEvent.VK_DELETE, "delete") { selected()?.let(::deleteRemark) }
+        bindRemarkListCommands(tree, ::selected, navigation::open, ::copyRemark,
+            details::beginEditing, ::toggleResolved, ::deleteRemark)
+        uiAction(CodeRemarksBundle.message("action.search"), shortcuts = PanelShortcut.SEARCH.shortcuts) {
+            focusRemarkSearch(searchHost, search.textEditor)
+        }.registerCustomShortcutSet(PanelShortcut.SEARCH.shortcuts, this, this)
         RemarkDetailsPanel.bind(tree, KeyStroke.getKeyStroke(KeyEvent.VK_F10, InputEvent.SHIFT_DOWN_MASK), "context") {
             val bounds = tree.selectionPath?.let(tree::getPathBounds)
             showContextMenu(bounds?.x ?: 0, bounds?.y ?: 0)
@@ -235,8 +249,18 @@ class RemarksPanel(private val project: Project) : JPanel(BorderLayout()), Dispo
         add(splitter, BorderLayout.CENTER)
         project.messageBus.connect(this).apply {
             subscribe(RemarksService.CHANGED, RemarksListener { scheduleRefresh() })
+            subscribe(RemarksCopyService.CHANGED, RemarksCopyListener {
+                if (!disposed) toolbar.updateActionsAsync()
+            })
             subscribe(LafManagerListener.TOPIC, LafManagerListener { details.updateTheme(); tree.repaint(); revalidate() })
         }
+        com.intellij.openapi.application.ApplicationManager.getApplication().messageBus.connect(this).subscribe(
+            KeymapManagerListener.TOPIC, object : KeymapManagerListener {
+                override fun activeKeymapChanged(keymap: Keymap?) { refreshCopyShortcutHint() }
+                override fun shortcutsChanged(keymap: Keymap, actionIds: Collection<String>, fromSettings: Boolean) {
+                    if ("CodeRemarks.CopyAllActive" in actionIds) refreshCopyShortcutHint()
+                }
+            })
         com.intellij.openapi.application.ApplicationManager.getApplication().messageBus.connect(this).subscribe(
             com.intellij.openapi.editor.colors.EditorColorsManager.TOPIC,
             com.intellij.openapi.editor.colors.EditorColorsListener {
@@ -245,6 +269,29 @@ class RemarksPanel(private val project: Project) : JPanel(BorderLayout()), Dispo
                 }
             })
         refresh()
+    }
+
+    private fun refreshCopyShortcutHint() {
+        SwingUtilities.invokeLater { if (!disposed && !project.isDisposed) toolbar.updateActionsAsync() }
+    }
+    private fun clearQuickTooltip() {
+        quickTooltipEvent = null
+        quickTooltipTarget = null
+        HelpTooltip.dispose(tree)
+    }
+    private fun updateQuickTooltip(event: MouseEvent) {
+        val remark = (nodeAt(hoveredRow)?.userObject as? Remark)
+            ?.takeIf { quickBounds(hoveredRow)?.contains(event.point) == true }
+        val target = remark?.let { it.id to it.resolved }
+        if (target == quickTooltipTarget) return
+        clearQuickTooltip()
+        if (remark == null) return
+        quickTooltipTarget = target
+        val tooltip = RowShortcutTooltip()
+        tooltip.setTitle(CodeRemarksBundle.message(if (remark.resolved) "action.reopen" else "action.resolve"))
+            .setShortcut(com.intellij.openapi.keymap.KeymapUtil.getFirstKeyboardShortcutText(PanelShortcut.RESOLVE.shortcuts))
+            .installOn(tree)
+        tooltip.showFor(event)
     }
 
     private fun selected() = (tree.lastSelectedPathComponent as? DefaultMutableTreeNode)?.userObject as? Remark
@@ -272,6 +319,7 @@ class RemarksPanel(private val project: Project) : JPanel(BorderLayout()), Dispo
     }
     private fun refresh() {
         if (disposed) return
+        clearQuickTooltip()
         val oldIds = visibleRowIds()
         val previous = details.current?.id
         val previousGroup = ((tree.lastSelectedPathComponent as? DefaultMutableTreeNode)?.userObject as? FileGroup)?.path
@@ -306,7 +354,7 @@ class RemarksPanel(private val project: Project) : JPanel(BorderLayout()), Dispo
     }
     private fun visibleRowIds(): List<String> = (0 until tree.rowCount).mapNotNull { (nodeAt(it)?.userObject as? Remark)?.id }
     private fun toggleSearch() {
-        if (searchHost.isVisible) closeSearch() else { searchHost.isVisible = true; revalidate(); search.requestFocusInWindow() }
+        if (searchHost.isVisible) closeSearch() else focusRemarkSearch(searchHost, search.textEditor)
     }
     private fun closeSearch() {
         syncing = true; search.text = ""; query = ""; syncing = false
@@ -362,20 +410,19 @@ class RemarksPanel(private val project: Project) : JPanel(BorderLayout()), Dispo
     }
     private fun showContextMenu(x: Int, y: Int) {
         val group = DefaultActionGroup().apply {
-            add(uiAction(CodeRemarksBundle.message("action.navigate"), AllIcons.Actions.EditSource, { selected() != null }) { selected()?.let(navigation::open) })
-            add(uiAction(CodeRemarksBundle.message("action.copy"), AllIcons.Actions.Copy, { selected() != null }) { selected()?.let(::copyRemark) })
-            add(uiAction(CodeRemarksBundle.message("action.edit"), AllIcons.Actions.Edit, { selected() != null }) { details.beginEditing() })
+            add(uiAction(CodeRemarksBundle.message("action.navigate"), AllIcons.Actions.EditSource, { selected() != null }, shortcuts = PanelShortcut.NAVIGATE.shortcuts) { selected()?.let(navigation::open) })
+            add(uiAction(CodeRemarksBundle.message("action.copy"), AllIcons.Actions.Copy, { selected() != null }, shortcuts = PanelShortcut.COPY.shortcuts) { selected()?.let(::copyRemark) })
+            add(uiAction(CodeRemarksBundle.message("action.edit"), AllIcons.Actions.Edit, { selected() != null }, shortcuts = PanelShortcut.EDIT.shortcuts) { details.beginEditing() })
             add(uiAction(if (selected()?.resolved == true) CodeRemarksBundle.message("action.reopen") else CodeRemarksBundle.message("action.resolve"), AllIcons.Actions.Checked,
-                { selected() != null }) { selected()?.let(::toggleResolved) })
+                { selected() != null }, shortcuts = PanelShortcut.RESOLVE.shortcuts) { selected()?.let(::toggleResolved) })
             addSeparator()
-            add(uiAction(CodeRemarksBundle.message("action.delete"), AllIcons.General.Remove, { selected() != null }) { selected()?.let(::deleteRemark) })
+            add(uiAction(CodeRemarksBundle.message("action.delete"), AllIcons.General.Remove, { selected() != null }, shortcuts = PanelShortcut.DELETE.shortcuts) { selected()?.let(::deleteRemark) })
         }
         ActionManager.getInstance().createActionPopupMenu("CodeRemarks.Context", group).component.show(tree, x, y)
     }
-    private fun bindTree(key: Int, name: String, run: () -> Unit) =
-        RemarkDetailsPanel.bind(tree, KeyStroke.getKeyStroke(key, 0), name, run)
     override fun dispose() {
         disposed = true
+        clearQuickTooltip()
         splitter.dispose()
     }
 }

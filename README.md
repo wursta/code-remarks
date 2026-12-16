@@ -39,6 +39,16 @@ UI labels below use English. The plugin follows the IDE language, with English a
 
 Copy includes all active remarks, even those hidden by search. Resolved remarks stay in a separate tab.
 
+## Keyboard shortcuts
+
+In **Settings → Keymap**, search for **Copy all active remarks**, then right-click it and choose **Add Keyboard Shortcut**. No shortcut is assigned by default. The action copies saved active remarks from the current project, including when the Code Remarks tool window is closed or has not been opened.
+
+You can also assign a shortcut to the existing **Add remark…** action.
+
+Inside the remarks list, use `Enter` to go to code, `Space` to resolve or reopen, `F2` to edit, `Delete` to delete with confirmation, and `Cmd+C` / `Ctrl+C` to copy the selected remark. In text fields, copying and editing keep their usual behavior.
+
+Use `Cmd+F` / `Ctrl+F` anywhere inside Code Remarks to open and focus search. Press it again to return to the existing query; `Esc` in search clears and closes it. Toolbar tooltips and context menus show the available shortcuts using the IDE's native styling. The upper Copy button shows your current bulk-copy shortcut from Keymap when assigned.
+
 ## Example output
 
 Each remark includes a file path, line numbers, your comment, and a code snapshot. The plugin adds an introduction before the list; you can change or remove it in settings.
