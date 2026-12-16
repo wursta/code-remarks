@@ -19,6 +19,8 @@
     <change-notes><![CDATA[
         <p>Added a Copy all active remarks action that supports custom keyboard shortcuts in Settings → Keymap. No shortcut is assigned by default.</p>
         <p>Copy active remarks from the editor or Git Diff without opening the Code Remarks tool window.</p>
+        <p>Added an Include code snippets when copying option in Settings → Tools → Code Remarks. Disable it to copy remarks with file paths and line numbers while omitting code snippets.</p>
+        <p>Shortened the default copying introduction so it works with or without code snippets. Custom introductions are preserved.</p>
     ]]></change-notes>
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.vcs</depends>

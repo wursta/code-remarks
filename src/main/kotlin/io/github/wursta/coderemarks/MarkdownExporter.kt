@@ -16,7 +16,8 @@ object MarkdownExporter {
         else -> ""
     }
 
-    fun export(remarks: List<Remark>, introduction: String = RemarksSettings.DEFAULT_INTRODUCTION): String {
+    fun export(remarks: List<Remark>, introduction: String = RemarksSettings.DEFAULT_INTRODUCTION,
+        includeCodeSnippets: Boolean = true): String {
         val active = remarks.filterNot { it.resolved }
         if (active.isEmpty()) return ""
         return buildString {
@@ -25,11 +26,13 @@ object MarkdownExporter {
                 append("${index + 1}. ${remark.location()}\n")
                 remark.text.lines().forEach { append("   $it\n") }
                 append('\n')
-                val longest = Regex("`+").findAll(remark.codeSnapshot).maxOfOrNull { it.value.length } ?: 0
-                val fence = "`".repeat(maxOf(3, longest + 1))
-                append("   $fence${codeLanguage(remark.path)}\n")
-                remark.codeSnapshot.lines().forEach { append("   $it\n") }
-                append("   $fence\n\n")
+                if (includeCodeSnippets) {
+                    val longest = Regex("`+").findAll(remark.codeSnapshot).maxOfOrNull { it.value.length } ?: 0
+                    val fence = "`".repeat(maxOf(3, longest + 1))
+                    append("   $fence${codeLanguage(remark.path)}\n")
+                    remark.codeSnapshot.lines().forEach { append("   $it\n") }
+                    append("   $fence\n\n")
+                }
             }
         }.trimEnd() + "\n"
     }

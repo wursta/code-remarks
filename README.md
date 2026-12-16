@@ -13,7 +13,7 @@ Personal code review notes in **IntelliJ-based IDEs**. Leave comments in the edi
 - Keep a snapshot of the code as it was when you created the remark.
 - Organize active and resolved remarks with search and file grouping.
 - Navigate to code, edit remarks, and mark them as resolved.
-- Copy all active remarks with file paths, line numbers, and code. Customize the message introduction in settings.
+- Copy all active remarks with file paths, line numbers, and optional code snippets. Customize the message introduction in settings.
 
 The plugin stores remarks locally. It does not send them over the network or modify your source code.
 
@@ -48,7 +48,7 @@ You can also assign a shortcut to the existing **Add remark…** action.
 
 ## Example output
 
-Each remark includes a file path, line numbers, your comment, and a code snapshot. The plugin adds an introduction before the list; you can change or remove it in settings.
+Each copied remark includes a file path, line numbers, your comment, and, by default, a code snapshot. Disable **Include code snippets when copying** in **Settings → Tools → Code Remarks** to omit code from both single and bulk copying. Saved snapshots remain available locally, including through **Copy saved code**. The plugin adds an introduction before the list; you can change or remove it in settings.
 
 ````text
 1. src/Service/OrderService.php:42–48

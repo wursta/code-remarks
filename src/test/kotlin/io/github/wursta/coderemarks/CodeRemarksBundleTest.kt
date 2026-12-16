@@ -40,4 +40,14 @@ class CodeRemarksBundleTest {
         val remark = Remark(startLine = 1000, endLine = 1002)
         assertEquals("Lines 1000–1002", io.github.wursta.coderemarks.ui.lineLabel(remark))
     }
+    @Test fun `copy settings labels and concise defaults are localized`() {
+        assertEquals("Include code snippets when copying", bundle(Locale.ROOT).getString("settings.include.code.snippets"))
+        assertEquals("Включать фрагменты кода при копировании",
+            bundle(Locale.forLanguageTag("ru")).getString("settings.include.code.snippets"))
+        assertEquals("Make changes based on the remarks below and answer the questions. Paths are relative to the project root.",
+            bundle(Locale.ROOT).getString("settings.introduction.default"))
+        assertEquals("Внеси изменения по замечаниям ниже и ответь на вопросы. Пути указаны относительно корня проекта.",
+            bundle(Locale.forLanguageTag("ru")).getString("settings.introduction.default"))
+    }
+
 }
