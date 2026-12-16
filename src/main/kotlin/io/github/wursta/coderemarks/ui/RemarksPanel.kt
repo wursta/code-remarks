@@ -386,10 +386,11 @@ class RemarksPanel(private val project: Project) : JPanel(BorderLayout()), Dispo
     private fun copied() { com.intellij.openapi.wm.StatusBar.Info.set(CodeRemarksBundle.message("copy.done"), project) }
     private fun copyRemarks(snapshot: List<Remark>, introduction: String = io.github.wursta.coderemarks.RemarksSettings.get().introduction) {
         if (snapshot.none { !it.resolved }) return
+        val includeCodeSnippets = io.github.wursta.coderemarks.RemarksSettings.get().includeCodeSnippets
         copying = true; toolbar.updateActionsAsync()
         object : Task.Backgroundable(project, CodeRemarksBundle.message("copy.task"), true) {
             private var message = ""
-            override fun run(indicator: ProgressIndicator) { message = MarkdownExporter.export(snapshot, introduction) }
+            override fun run(indicator: ProgressIndicator) { message = MarkdownExporter.export(snapshot, introduction, includeCodeSnippets) }
             override fun onSuccess() {
                 if (!disposed && !project.isDisposed && message.isNotEmpty()) {
                     CopyPasteManager.getInstance().setContents(StringSelection(message)); copied()

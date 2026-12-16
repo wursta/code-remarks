@@ -55,4 +55,41 @@ class RemarksSettingsTest {
         assertEquals("", settings.state.introduction)
     }
 
+    @Test fun `snippet setting round trips and updates independently from introduction`() {
+        val settings = RemarksSettings()
+        assertTrue(settings.includeCodeSnippets)
+        for (include in listOf(false, true)) {
+            settings.includeCodeSnippets = include
+            settings.introduction = "Custom introduction"
+            assertEquals(include, settings.includeCodeSnippets)
+            val state = settings.state
+            val restored = XmlSerializer.deserialize(XmlSerializer.serialize(state), RemarksSettingsState::class.java)
+            val loaded = RemarksSettings()
+            loaded.loadState(restored)
+            state.includeCodeSnippets = !include
+            restored.includeCodeSnippets = !include
+            assertEquals(include, loaded.includeCodeSnippets)
+            assertEquals(include, settings.includeCodeSnippets)
+            loaded.includeCodeSnippets = !include
+            assertEquals("Custom introduction", loaded.introduction)
+        }
+        val legacy = org.jdom.Element("state").addContent(org.jdom.Element("option")
+            .setAttribute("name", "introduction").setAttribute("value", "Legacy introduction"))
+        settings.loadState(XmlSerializer.deserialize(legacy, RemarksSettingsState::class.java))
+        assertTrue(settings.includeCodeSnippets)
+        assertEquals("Legacy introduction", settings.introduction)
+    }
+
+    @Test fun `changing snippet preference preserves all explicitly stored introductions`() {
+        val oldDefault = "Review the following code comments: make the necessary changes and answer the questions. " +
+            "Paths are relative to the project root; line numbers and code snippets were saved when the remarks were created."
+        for (text in listOf(null, "", "Custom", oldDefault)) {
+            val settings = RemarksSettings()
+            settings.loadState(RemarksSettingsState().also { it.introduction = text })
+            settings.includeCodeSnippets = false
+            assertEquals(text, settings.state.introduction)
+            assertEquals(text ?: RemarksSettings.DEFAULT_INTRODUCTION, settings.introduction)
+        }
+    }
+
 }

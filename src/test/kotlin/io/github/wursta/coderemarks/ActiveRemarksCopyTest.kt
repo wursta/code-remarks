@@ -56,4 +56,18 @@ class ActiveRemarksCopyTest {
         assertFalse(first.isCopying)
         assertTrue(second.isCopying)
     }
+    @Test fun `copy captures snippet preference for each request`() {
+        val settings = RemarksSettings()
+        settings.includeCodeSnippets = false
+        val remark = Remark(path = "a.kt", text = "Saved comment", codeSnapshot = "secret code")
+        val operation = ActiveRemarksCopy()
+        val request = operation.begin(listOf(remark), "Introduction", settings.includeCodeSnippets)!!
+        settings.includeCodeSnippets = true
+        assertEquals("Introduction\n\n1. a.kt:1–1\n   Saved comment\n", request.export())
+        operation.finish(request)
+        val next = operation.begin(listOf(remark), "", settings.includeCodeSnippets)!!
+        assertEquals(MarkdownExporter.export(listOf(remark), "", true), next.export())
+        assertTrue(next.export().contains("secret code"))
+    }
+
 }

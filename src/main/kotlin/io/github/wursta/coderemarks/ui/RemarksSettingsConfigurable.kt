@@ -2,6 +2,7 @@ package io.github.wursta.coderemarks.ui
 
 import com.intellij.openapi.options.SearchableConfigurable
 import com.intellij.ui.components.ActionLink
+import com.intellij.ui.components.JBCheckBox
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTextArea
 import com.intellij.util.ui.FormBuilder
@@ -12,8 +13,9 @@ import java.awt.BorderLayout
 import javax.swing.JComponent
 import javax.swing.JPanel
 
-class RemarksSettingsConfigurable : SearchableConfigurable {
+class RemarksSettingsConfigurable(private val getSettings: () -> RemarksSettings = RemarksSettings::get) : SearchableConfigurable {
     private var introduction: JBTextArea? = null
+    private var includeCodeSnippets: JBCheckBox? = null
 
     override fun getId() = "io.github.wursta.coderemarks.settings"
     override fun getDisplayName() = "Code Remarks"
@@ -28,7 +30,10 @@ class RemarksSettingsConfigurable : SearchableConfigurable {
             accessibleContext.accessibleName = CodeRemarksBundle.message("settings.introduction")
         }
         introduction = field
+        val checkbox = JBCheckBox(CodeRemarksBundle.message("settings.include.code.snippets"))
+        includeCodeSnippets = checkbox
         val form = FormBuilder.createFormBuilder()
+            .addComponent(checkbox)
             .addLabeledComponent(CodeRemarksBundle.message("settings.introduction"), JBScrollPane(field), true)
             .addTooltip(CodeRemarksBundle.message("settings.introduction.help"))
             .addComponent(ActionLink(CodeRemarksBundle.message("settings.restore")) { field.text = RemarksSettings.DEFAULT_INTRODUCTION })
@@ -37,8 +42,26 @@ class RemarksSettingsConfigurable : SearchableConfigurable {
         return JPanel(BorderLayout()).apply { add(form, BorderLayout.NORTH) }
     }
 
-    override fun isModified() = introduction?.let { it.text != RemarksSettings.get().introduction } ?: false
-    override fun apply() { introduction?.let { RemarksSettings.get().introduction = it.text } }
-    override fun reset() { introduction?.text = RemarksSettings.get().introduction }
-    override fun disposeUIResources() { introduction = null }
+    override fun isModified(): Boolean {
+        val settings = getSettings()
+        return introduction?.let { it.text != settings.introduction } == true ||
+            includeCodeSnippets?.let { it.isSelected != settings.includeCodeSnippets } == true
+    }
+
+    override fun apply() {
+        val settings = getSettings()
+        introduction?.let { if (it.text != settings.introduction) settings.introduction = it.text }
+        includeCodeSnippets?.let { settings.includeCodeSnippets = it.isSelected }
+    }
+
+    override fun reset() {
+        val settings = getSettings()
+        introduction?.text = settings.introduction
+        includeCodeSnippets?.isSelected = settings.includeCodeSnippets
+    }
+
+    override fun disposeUIResources() {
+        introduction = null
+        includeCodeSnippets = null
+    }
 }

@@ -24,7 +24,8 @@ class RemarksCopyService(private val project: Project) {
     fun copyAllActive() {
         check(SwingUtilities.isEventDispatchThread())
         if (project.isDisposed) return
-        val request = operation.begin(RemarksService.get(project).snapshot(), RemarksSettings.get().introduction) ?: return
+        val settings = RemarksSettings.get()
+        val request = operation.begin(RemarksService.get(project).snapshot(), settings.introduction, settings.includeCodeSnippets) ?: return
         try {
             changed()
             object : Task.Backgroundable(project, CodeRemarksBundle.message("copy.task"), true) {
