@@ -1,0 +1,47 @@
+README.md
+  s_93416e15fdbcae::t_1c44dcd495ca54 42-51
+src/main/kotlin/io/github/wursta/coderemarks/ActiveRemarksCopy.kt
+  s_93416e15fdbcae::t_01536d987d335b 1-22
+src/main/kotlin/io/github/wursta/coderemarks/RemarksCopyService.kt
+  s_93416e15fdbcae::t_22f77dc72f1398 1-71
+src/main/kotlin/io/github/wursta/coderemarks/editor/CopyAllActiveRemarksAction.kt
+  s_93416e15fdbcae::t_3f5a15b93578e3 1-19
+src/main/kotlin/io/github/wursta/coderemarks/ui/PanelShortcuts.kt
+  s_93416e15fdbcae::t_e4aade9f4a9fe8 1-66
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarkDetailsPanel.kt
+  s_93416e15fdbcae::t_d8314570fe4b39 108-110
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarksPanel.kt
+  s_93416e15fdbcae::t_0cd8ec856e2477 4-6,39,52-53,56-57,66,130,132,185-189,196-197,209-213,252-254,257-263,274-296,322,357,413-415,417,419,425
+src/main/kotlin/io/github/wursta/coderemarks/ui/UiActions.kt
+  s_93416e15fdbcae::t_e2234ee0aec665 12,14-20,22-25
+src/main/resources/messages/CodeRemarksBundle.properties
+  s_93416e15fdbcae::t_9886383bcc3401 1-10,12-14,17-21,25-27,29-71,73,75,77-90,92,94,96,99,101-103,106-108
+src/main/resources/messages/CodeRemarksBundle_ru.properties
+  s_93416e15fdbcae::t_b27084654930c1 1-10,12-14,17-21,25-27,29-71,73,75,77-90,92,94,96,99,101-103,106-108
+src/test/kotlin/io/github/wursta/coderemarks/ActiveRemarksCopyTest.kt
+  s_93416e15fdbcae::t_0a8e82223bc520 1-59
+src/test/kotlin/io/github/wursta/coderemarks/editor/CopyAllActiveRemarksActionTest.kt
+  s_93416e15fdbcae::t_a4e721270c0fee 1-24
+src/test/kotlin/io/github/wursta/coderemarks/ui/PanelShortcutsTest.kt
+  s_93416e15fdbcae::t_f608ff284cb6ab 1-79
+build.gradle.kts
+  s_93416e15fdbcae::t_5b43ae43c7d540 9
+src/main/resources/META-INF/plugin.xml
+  s_93416e15fdbcae::t_26e554aa37d4f5 20-21,34-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "a84a632c21c53797de099668d052677bfd5f9e05",
+  "prompts": {},
+  "sessions": {
+    "s_93416e15fdbcae": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27dd6-9626-7bd1-a836-f9100b3ec216",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
