@@ -1,0 +1,14 @@
+AGENTS.md
+  h_4a6fbce71f4a65 14-30,43-54,67,86-87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "d6b4829310e5ac1f1bf42382598bdc6edfa4ba4b",
+  "prompts": {},
+  "humans": {
+    "h_4a6fbce71f4a65": {
+      "author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
