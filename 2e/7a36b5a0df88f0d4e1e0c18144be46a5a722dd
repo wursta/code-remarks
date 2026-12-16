@@ -1,0 +1,39 @@
+.agents/skills/code-remarks-release/SKILL.md
+  s_4dd25341059480::t_efb84ad47f97d7 1-65
+.agents/skills/code-remarks-release/agents/openai.yaml
+  s_7bb9f70f608b43::t_afddec97d39339 1-3
+.github/workflows/build.yml
+  s_4dd25341059480::t_c71c7badc19783 5
+.github/workflows/conventions.yml
+  s_4dd25341059480::t_a9799b1aa28733 21-35,37
+.gitignore
+  s_4dd25341059480::t_60bcafc9c660e9 8-11
+AGENTS.md
+  s_4dd25341059480::t_f241614e5f4390 47-48,51,77-79,83,85
+README.md
+  s_4dd25341059480::t_db3d8fe4eeb1d4 142-149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "2e7a36b5a0df88f0d4e1e0c18144be46a5a722dd",
+  "prompts": {},
+  "sessions": {
+    "s_4dd25341059480": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28057-5c5c-73a0-83e9-4254a881c0cd",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    },
+    "s_7bb9f70f608b43": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28047-7b79-70d3-90a9-93bccd58597e",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
