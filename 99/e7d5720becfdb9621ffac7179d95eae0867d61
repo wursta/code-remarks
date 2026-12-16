@@ -1,0 +1,45 @@
+README.md
+  s_249304aa703b70::t_af7023115f0e7a 16,51
+src/main/kotlin/io/github/wursta/coderemarks/ActiveRemarksCopy.kt
+  s_249304aa703b70::t_a7c8374e0069eb 8-10,13,17
+src/main/kotlin/io/github/wursta/coderemarks/MarkdownExporter.kt
+  s_249304aa703b70::t_c1419989c1bad3 19-20,29-35
+src/main/kotlin/io/github/wursta/coderemarks/RemarksCopyService.kt
+  s_249304aa703b70::t_e876ca1dd84556 27-28
+src/main/kotlin/io/github/wursta/coderemarks/RemarksSettings.kt
+  s_249304aa703b70::t_bb56a6e12a2fca 12,20-23,25-28,33-37
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarksPanel.kt
+  s_249304aa703b70::t_487a6c4cbe7f6f 389,393
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarksSettingsConfigurable.kt
+  s_249304aa703b70::t_1983ebcde38880 5,16,18,33-34,36,45-66
+src/main/resources/messages/CodeRemarksBundle.properties
+  s_249304aa703b70::t_0412bb0a881789 73,109
+src/main/resources/messages/CodeRemarksBundle_ru.properties
+  s_249304aa703b70::t_c0d48990b835f2 73,109
+src/test/kotlin/io/github/wursta/coderemarks/ActiveRemarksCopyTest.kt
+  s_249304aa703b70::t_c8833994518f4d 59-72
+src/test/kotlin/io/github/wursta/coderemarks/CodeRemarksBundleTest.kt
+  s_249304aa703b70::t_6e4cc0cafc9881 43-52
+src/test/kotlin/io/github/wursta/coderemarks/RemarksSettingsTest.kt
+  s_249304aa703b70::t_3aa9b69464640f 58-94
+src/test/kotlin/io/github/wursta/coderemarks/ui/RemarksSettingsConfigurableTest.kt
+  s_249304aa703b70::t_6bc666faa427f3 1-59
+src/test/kotlin/io/github/wursta/coderemarks/OptionalCodeExportTest.kt
+  s_249304aa703b70::t_0f561686fc18c5 1-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "99e7d5720becfdb9621ffac7179d95eae0867d61",
+  "prompts": {},
+  "sessions": {
+    "s_249304aa703b70": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27ea7-bfdb-7510-89b3-8f464ae05e07",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
