@@ -1,0 +1,14 @@
+README.md
+  h_4a6fbce71f4a65 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "7c0f31c4b5d3d95adb4a0f46587f292006f12197",
+  "prompts": {},
+  "humans": {
+    "h_4a6fbce71f4a65": {
+      "author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
