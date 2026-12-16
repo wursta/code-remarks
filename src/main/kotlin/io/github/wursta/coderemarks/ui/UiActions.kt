@@ -9,11 +9,20 @@ import javax.swing.Icon
 import javax.swing.JComponent
 
 internal fun uiAction(text: String, icon: Icon? = null, enabled: () -> Boolean = { true },
-    showText: Boolean = false, description: String = text, run: () -> Unit): AnAction =
+    showText: Boolean = false, description: String = text, shortcuts: ShortcutSet? = null, run: () -> Unit): AnAction =
     object : DumbAwareAction(text, description, icon) {
-        init { templatePresentation.putClientProperty(com.intellij.openapi.actionSystem.ex.ActionUtil.SHOW_TEXT_IN_TOOLBAR, showText) }
+        init {
+            templatePresentation.putClientProperty(com.intellij.openapi.actionSystem.ex.ActionUtil.SHOW_TEXT_IN_TOOLBAR, showText)
+            if (shortcuts != null) {
+                registerCustomShortcutSet(shortcuts, null)
+                nativeShortcutHint(templatePresentation, this)
+            }
+        }
         override fun getActionUpdateThread() = ActionUpdateThread.EDT
-        override fun update(event: AnActionEvent) { event.presentation.isEnabled = enabled() }
+        override fun update(event: AnActionEvent) {
+            event.presentation.isEnabled = enabled()
+            if (shortcuts != null) nativeShortcutHint(event.presentation, this)
+        }
         override fun actionPerformed(event: AnActionEvent) { if (enabled()) run() }
     }
 

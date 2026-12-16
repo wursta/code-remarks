@@ -105,9 +105,9 @@ internal class RemarkDetailsPanel(
         putClientProperty("html.disable", true)
     }
     private val toolbar = actionToolbar("CodeRemarks.Details", DefaultActionGroup().apply {
-        add(uiAction(CodeRemarksBundle.message("action.copy"), AllIcons.Actions.Copy, { current != null }) { current?.let(copy) })
-        add(uiAction(CodeRemarksBundle.message("action.edit"), AllIcons.Actions.Edit, { current != null && draft == null }) { beginEditing() })
-        add(uiAction(CodeRemarksBundle.message("action.delete"), AllIcons.General.Delete, { current != null }) {
+        add(uiAction(CodeRemarksBundle.message("action.copy"), AllIcons.Actions.Copy, { current != null }, shortcuts = PanelShortcut.COPY.shortcuts) { current?.let(copy) })
+        add(uiAction(CodeRemarksBundle.message("action.edit"), AllIcons.Actions.Edit, { current != null && draft == null }, shortcuts = PanelShortcut.EDIT.shortcuts) { beginEditing() })
+        add(uiAction(CodeRemarksBundle.message("action.delete"), AllIcons.General.Delete, { current != null }, shortcuts = PanelShortcut.DELETE.shortcuts) {
             if (finishEditing()) current?.let(delete)
         })
     }, this)

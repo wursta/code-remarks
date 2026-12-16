@@ -39,6 +39,12 @@ UI labels below use English. The plugin follows the IDE language, with English a
 
 Copy includes all active remarks, even those hidden by search. Resolved remarks stay in a separate tab.
 
+## Keyboard shortcuts
+
+In **Settings → Keymap**, search for **Copy all active remarks**, then right-click it and choose **Add Keyboard Shortcut**. No shortcut is assigned by default. The action copies saved active remarks from the current project, including when the Code Remarks tool window is closed or has not been opened.
+
+You can also assign a shortcut to the existing **Add remark…** action.
+
 ## Example output
 
 Each remark includes a file path, line numbers, your comment, and a code snapshot. The plugin adds an introduction before the list; you can change or remove it in settings.
