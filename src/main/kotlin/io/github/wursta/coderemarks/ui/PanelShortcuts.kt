@@ -36,7 +36,7 @@ internal fun activeShortcuts(actionId: String): ShortcutSet = ShortcutSet {
 
 internal fun nativeShortcutHint(presentation: Presentation, action: AnAction) {
     presentation.putClientProperty(ActionButton.CUSTOM_HELP_TOOLTIP, HelpTooltip()
-        .setTitle(presentation.description ?: presentation.text)
+        .setTitle { presentation.description ?: presentation.text }
         .setShortcut(KeymapUtil.getFirstKeyboardShortcutText(action.shortcutSet)))
 }
 
