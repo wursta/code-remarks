@@ -28,3 +28,9 @@ internal fun pathTooltip(path: String): String {
     lines.add(line)
     return lines.joinToString("<br>", "<html>", "</html>") { StringUtil.escapeXmlEntities(it) }
 }
+
+internal fun snapshotLineNumbers(remark: Remark): String =
+    remark.codeSnapshot.lines().indices.joinToString("\n") {
+        val line = remark.startLine + it
+        if (remark.anchorVersion == 1 && line > remark.endLine) "" else line.toString()
+    }

@@ -16,7 +16,6 @@ import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.FileDocumentManager
-import com.intellij.openapi.util.TextRange
 import com.intellij.openapi.vcs.history.VcsRevisionNumber
 import io.github.wursta.coderemarks.CodeRemarksBundle
 import io.github.wursta.coderemarks.*
@@ -35,13 +34,17 @@ object EditorContext {
             is UnifiedDiffViewer -> {
                 require(viewer.isContentGood && !viewer.isStateIsOutOfDate && !viewer.hasPendingRediff()) {
                     CodeRemarksBundle.message("error.diff.pending") }
-                val selected = selection(viewer.editor)
+                val offsets = trimSelectionBoundaryLines(viewer.editor.document.charsSequence.toString(), selection(viewer.editor))
+                val selected = selectedLines(offsets.start, offsets.end, viewer.editor.document::getLineNumber)
                 val mapped = mapUnifiedLines(selected) { line ->
                     DiffLines(viewer.transferLineFromOnesideStrict(Side.LEFT, line),
                         viewer.transferLineFromOnesideStrict(Side.RIGHT, line))
                 }
                 val side = if (mapped.old) Side.LEFT else Side.RIGHT
-                fromContent(root, viewer.getContent(side), mapped.lines, side)
+                val content = viewer.getContent(side)
+                val sourceOffsets = mapUnifiedSelection(viewer.editor.document.charsSequence.toString(),
+                    content.document.charsSequence.toString(), offsets, mapped)
+                fromContent(root, content, sourceOffsets, side)
             }
             is OnesideTextDiffViewer -> {
                 require(!viewer.hasPendingRediff()) { CodeRemarksBundle.message("error.diff.pending") }
@@ -72,10 +75,10 @@ object EditorContext {
         }
     }
 
-    private fun selection(editor: Editor): IntRange {
+    internal fun selection(editor: Editor): SavedRange {
         require(editor.caretModel.caretCount == 1) { CodeRemarksBundle.message("error.selection.single") }
         val selection = editor.selectionModel
-        return selectedLines(selection.selectionStart, selection.selectionEnd, editor.document::getLineNumber)
+        return SavedRange(minOf(selection.selectionStart, selection.selectionEnd), maxOf(selection.selectionStart, selection.selectionEnd))
     }
 
     internal fun fromThreeContents(root: String, editors: List<Editor>, contents: List<DocumentContent>, editor: Editor?): RemarkContext {
@@ -86,13 +89,21 @@ object EditorContext {
     }
 
     internal fun fromContent(root: String, content: DocumentContent, lines: IntRange, side: Side?): RemarkContext {
+        require(lines.first >= 0 && lines.last < content.document.lineCount) {
+            CodeRemarksBundle.message("error.lines.unavailable") }
+        return fromContent(root, content, SavedRange(content.document.getLineStartOffset(lines.first),
+            content.document.getLineEndOffset(lines.last)), side)
+    }
+
+    internal fun fromContent(root: String, content: DocumentContent, offsets: SavedRange, side: Side?): RemarkContext {
+        val firstLine = content.document.getLineNumber(offsets.start)
         // Revision metadata preserves the old path when a file was renamed or deleted.
         val path = content.getUserData(DiffVcsDataKeys.REVISION_INFO)?.first?.path
             ?: content.highlightFile?.takeIf { it.isInLocalFileSystem }?.path
-            ?: (content.getNavigatable(LineCol(lines.first, 0)) as? OpenFileDescriptor)
+            ?: (content.getNavigatable(LineCol(firstLine, 0)) as? OpenFileDescriptor)
                 ?.file?.takeIf { it.isInLocalFileSystem }?.path
         return context(root, requireNotNull(path) { CodeRemarksBundle.message("error.diff.path") },
-            content.document, lines, contentSource(content, side))
+            content.document, offsets, contentSource(content, side))
     }
 
     private fun contentSource(content: DocumentContent, side: Side?): RemarkSource {
@@ -105,10 +116,8 @@ object EditorContext {
         }
     }
 
-    private fun context(root: String, path: String, document: Document, lines: IntRange, source: RemarkSource): RemarkContext {
+    internal fun context(root: String, path: String, document: Document, offsets: SavedRange, source: RemarkSource): RemarkContext {
         val relative = requireNotNull(projectRelativePath(root, path)) { CodeRemarksBundle.message("error.file.outside") }
-        require(lines.first >= 0 && lines.last < document.lineCount) { CodeRemarksBundle.message("error.lines.unavailable") }
-        return RemarkContext(relative, lines.first + 1, lines.last + 1,
-            document.getText(TextRange(document.getLineStartOffset(lines.first), document.getLineEndOffset(lines.last))), source)
+        return normalizeSelection(relative, document.charsSequence.toString(), offsets.start, offsets.end, source)
     }
 }

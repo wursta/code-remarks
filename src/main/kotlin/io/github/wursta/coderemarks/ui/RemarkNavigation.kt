@@ -14,6 +14,8 @@ import io.github.wursta.coderemarks.CodeRemarksBundle
 import io.github.wursta.coderemarks.Remark
 import io.github.wursta.coderemarks.RemarkSource
 import io.github.wursta.coderemarks.projectRelativePath
+import io.github.wursta.coderemarks.resolveSavedRange
+import io.github.wursta.coderemarks.copiedLocation
 import java.nio.file.Path
 
 internal class RemarkNavigation(private val project: Project) {
@@ -28,37 +30,52 @@ internal class RemarkNavigation(private val project: Project) {
                 val file = LocalFileSystem.getInstance().findFileByNioFile(path) ?: return
                 descriptor = ReadAction.nonBlocking<OpenFileDescriptor?> {
                     val document = FileDocumentManager.getInstance().getDocument(file) ?: return@nonBlocking null
-                    val line = (remark.startLine - 1).coerceIn(0, document.lineCount - 1)
-                    OpenFileDescriptor(project, file, line, 0)
+                    val range = resolveSavedRange(remark, document.charsSequence.toString()) ?: return@nonBlocking null
+                    OpenFileDescriptor(project, file, range.start)
                 }.expireWith(project).executeSynchronously()
             }
             override fun onSuccess() {
                 if (project.isDisposed) return
                 val target = descriptor
                 if (target == null) {
-                    Messages.showInfoMessage(project, CodeRemarksBundle.message("navigation.unavailable"), "Code Remarks")
-                    showSnapshot(remark)
-                } else FileEditorManager.getInstance(project).openTextEditor(target, true)?.let { editor ->
-                    val document = editor.document
-                    val start = (remark.startLine - 1).coerceIn(0, document.lineCount - 1)
-                    val end = (remark.endLine - 1).coerceIn(start, document.lineCount - 1)
-                    editor.selectionModel.setSelection(document.getLineStartOffset(start), document.getLineEndOffset(end))
+                    showUnavailableSnapshot(remark)
+                    return
+                }
+                val editor = FileEditorManager.getInstance(project).openTextEditor(target, true)
+                if (editor == null) {
+                    showUnavailableSnapshot(remark)
+                    return
+                }
+                val range = resolveSavedRange(remark, editor.document.charsSequence.toString())
+                if (range == null) {
+                    showUnavailableSnapshot(remark)
+                } else {
+                    editor.caretModel.moveToOffset(range.start)
+                    editor.selectionModel.setSelection(range.start, range.end)
                 }
             }
             override fun onThrowable(error: Throwable) {
                 if (!project.isDisposed) {
-                    Messages.showInfoMessage(project, error.message ?: CodeRemarksBundle.message("error.file.unavailable"), "Code Remarks")
+                    Messages.showInfoMessage(project, error.message ?: CodeRemarksBundle.message("error.file.unavailable"), CodeRemarksBundle.message("plugin.name"))
                     showSnapshot(remark)
                 }
             }
         }.queue()
     }
 
+    private fun showUnavailableSnapshot(remark: Remark) {
+        Messages.showInfoMessage(project, CodeRemarksBundle.message("navigation.unavailable"), CodeRemarksBundle.message("plugin.name"))
+        showSnapshot(remark)
+    }
+
     private fun showSnapshot(remark: Remark) {
-        val file = LightVirtualFile("Code Remarks — ${remark.path.substringAfterLast('/')}",
-            CodeRemarksBundle.message("snapshot.content", remark.location(), remark.codeSnapshot))
+        val file = LightVirtualFile(CodeRemarksBundle.message("snapshot.title", remark.path.substringAfterLast('/')),
+            savedSnapshotText(remark))
         file.isWritable = false
         FileEditorManager.getInstance(project).openFile(file, true)
     }
 
 }
+
+internal fun savedSnapshotText(remark: Remark): String =
+    CodeRemarksBundle.message("snapshot.content", remark.copiedLocation(), remark.codeSnapshot)

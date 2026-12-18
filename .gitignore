@@ -5,6 +5,9 @@ build/
 local.properties
 .DS_Store
 openspec/
-.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/code-remarks-release/
 .signing/
 /marketplace/

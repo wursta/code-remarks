@@ -18,7 +18,23 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
+      - name: Validate PR route
+        env:
+          SOURCE_BRANCH: ${{ github.head_ref }}
+          TARGET_BRANCH: ${{ github.base_ref }}
+        shell: bash
+        run: |
+          if [[ "$TARGET_BRANCH" == "develop" && "$SOURCE_BRANCH" != "main" && "$SOURCE_BRANCH" != "develop" ]]; then
+            exit 0
+          fi
+          if [[ "$TARGET_BRANCH" == "main" && "$SOURCE_BRANCH" == "develop" ]]; then
+            exit 0
+          fi
+          echo '::error::Work PRs must target develop. Only the release PR from develop may target main.'
+          exit 1
+
       - name: Validate source branch name
+        if: ${{ !(github.head_ref == 'develop' && github.base_ref == 'main') }}
         env:
           BRANCH_NAME: ${{ github.head_ref }}
         shell: bash

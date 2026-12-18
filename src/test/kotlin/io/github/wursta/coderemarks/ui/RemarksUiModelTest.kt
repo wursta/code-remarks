@@ -25,6 +25,8 @@ class RemarksUiModelTest {
         val state = XmlSerializer.deserialize(JDOMUtil.load(xml), RemarksState::class.java)
         val item = state.remarks.single()
         assertEquals("legacy-remark", item.id)
+        assertEquals(0, item.anchorVersion)
+        assertNull(item.startColumn)
         assertEquals("src/Legacy.php", item.path)
         assertEquals(12, item.startLine)
         assertEquals(13, item.endLine)

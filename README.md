@@ -48,10 +48,10 @@ You can also assign a shortcut to the existing **Add remark…** action.
 
 ## Example output
 
-Each copied remark includes a file path, line numbers, your comment, and, by default, a code snapshot. Disable **Include code snippets when copying** in **Settings → Tools → Code Remarks** to omit code from both single and bulk copying. Saved snapshots remain available locally, including through **Copy saved code**. The plugin adds an introduction before the list; you can change or remove it in settings.
+Each copied remark includes a saved location, your comment, and, by default, a code snapshot. Disable **Include code snippets when copying** in **Settings → Tools → Code Remarks** to omit code from both single and bulk copying. Saved snapshots remain available locally, including through **Copy saved code**. The plugin adds an introduction before the list; you can change or remove it in settings.
 
 ````text
-1. src/Service/OrderService.php:42–48
+1. src/Service/OrderService.php#L42-L48
    Fetch the data in a single query before the loop.
 
    ```php
@@ -65,7 +65,7 @@ Each copied remark includes a file path, line numbers, your comment, and, by def
 
 Each project has its own remarks. The IDE stores them in `.idea/workspace.xml`. Keep this file out of Git: it contains your comments and code snapshots. Deleting the file deletes your remarks. The plugin does not provide backups.
 
-Line numbers and snapshots are captured when you create a remark. They do not track later edits or file renames. For an older version of the code, the plugin opens the saved snippet. The merge conflict resolution viewer is not supported.
+Locations and snapshots are captured when you create a remark. They do not track later edits or file renames. If the saved location is unavailable or refers to an older version of the code, the plugin opens the saved snippet. The merge conflict resolution viewer is not supported.
 
 ## Build
 
@@ -139,11 +139,14 @@ make release AI=1
 
 Prepare and publish an update in separate steps:
 
-1. Increase `version` in `build.gradle.kts` and update `<change-notes>` in `src/main/resources/META-INF/plugin.xml`.
-2. Run `make release AI=1` to build, check, and sign the release.
-3. Install the signed ZIP in your IDE and manually verify the plugin.
-4. Commit the release changes and create a GitHub release with that same signed ZIP attached.
-5. Upload the reviewed ZIP to JetBrains Marketplace:
+Create all work branches from up-to-date `develop` and target `develop` in ordinary PRs. Both `develop` and `main` require PRs. Use the `code-remarks-release` skill for release requests.
+
+1. Increase `version` in `build.gradle.kts` and update `<change-notes>` in `src/main/resources/META-INF/plugin.xml`; merge preparation into `develop` through a PR.
+2. Merge all changes from `develop` into `main` through a release PR using a merge commit. This is the only PR allowed to target `main`.
+3. Check out the resulting `main` commit and run `make release AI=1` to build, check, and sign the release.
+4. Install the signed ZIP in your IDE and manually verify the plugin.
+5. Create a GitHub release targeting that exact `main` commit with the same signed ZIP attached.
+6. Upload the reviewed ZIP to JetBrains Marketplace:
 
 ```bash
 make publish-plugin AI=1 PLUGIN_ZIP="build/distributions/code-remarks-<version>-signed.zip"
@@ -158,6 +161,8 @@ If `PUBLISH_TOKEN` is already set in the environment, Make skips the prompt. It 
 The ZIP is uploaded to the default Marketplace channel. A successful upload submits the update for Marketplace review; it does not bypass approval. Ordinary builds and CI do not publish or require a Marketplace token.
 
 ## Continuous integration
+
+Deferred compatibility and API warnings, their rationale, and review triggers are tracked in [Known warnings](KNOWN_WARNINGS.md).
 
 GitHub Actions runs checks, unit tests, and plugin ZIP packaging on pushes and pull requests. The workflow can also be started manually from the Actions tab. New commits cancel older runs for the same event and ref.
 

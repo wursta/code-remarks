@@ -23,7 +23,7 @@ object MarkdownExporter {
         return buildString {
             if (introduction.isNotBlank()) append(introduction.trim()).append("\n\n")
             active.forEachIndexed { index, remark ->
-                append("${index + 1}. ${remark.location()}\n")
+                append("${index + 1}. ${remark.copiedLocation()}\n")
                 remark.text.lines().forEach { append("   $it\n") }
                 append('\n')
                 if (includeCodeSnippets) {

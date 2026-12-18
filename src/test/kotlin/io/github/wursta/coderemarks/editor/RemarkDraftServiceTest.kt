@@ -9,6 +9,17 @@ import javax.swing.SwingUtilities
 class RemarkDraftServiceTest {
     private val context = RemarkContext("src/A.php", 12, 16, "исходный код", RemarkSource.DIFF_OLD)
 
+    @Test fun `exact draft stays attached to file A after selection in file B`() = SwingUtilities.invokeAndWait {
+        val service = RemarkDraftService()
+        var selection = io.github.wursta.coderemarks.normalizeSelection("A.md", "prefix value\nnext", 7, 13, RemarkSource.EDITOR)
+        val expected = selection.remark("Review")
+        val draft = service.begin(selection)!!
+        selection = io.github.wursta.coderemarks.normalizeSelection("B.md", "other text", 1, 4, RemarkSource.EDITOR)
+        assertNotEquals(selection, draft.context)
+        val saved = service.finish(draft, "Review")!!
+        assertEquals(expected.copy(id = saved.id), saved)
+    }
+
     @Test fun `save uses captured context exactly once and blank input keeps draft open`() = SwingUtilities.invokeAndWait {
         val service = RemarkDraftService()
         var selected = context
