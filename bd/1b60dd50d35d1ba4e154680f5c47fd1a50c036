@@ -1,0 +1,21 @@
+AGENTS.md
+  s_35d80c0860f6b4::t_f5beb417c0dfa6 86,94
+.github/conventions/commitlint.config.mjs
+  s_35d80c0860f6b4::t_ce741a345d4329 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "bd1b60dd50d35d1ba4e154680f5c47fd1a50c036",
+  "prompts": {},
+  "sessions": {
+    "s_35d80c0860f6b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a288dc-59dd-73b0-a6cf-da3ba7a438c5",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
