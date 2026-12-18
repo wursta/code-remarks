@@ -163,7 +163,7 @@ internal class RemarkDetailsPanel(
                 current?.let { remark ->
                     code.text = remark.codeSnapshot
                     code.caretPosition = 0
-                    numbers.text = remark.codeSnapshot.lines().indices.joinToString("\n") { (remark.startLine + it).toString() }
+                    numbers.text = snapshotLineNumbers(remark)
                 }
                 snapshotLoaded = true
             }

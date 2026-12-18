@@ -12,7 +12,7 @@ class RemarksSettingsTest {
 
     @Test fun `export supports default custom multiline and absent introductions`() {
         val body = MarkdownExporter.export(listOf(remark), "")
-        assertTrue(body.startsWith("1. src/Example.php:7–7\n"))
+        assertTrue(body.startsWith("1. src/Example.php#L7\n"))
         assertEquals(body, MarkdownExporter.export(listOf(remark), " \n "))
         assertEquals("Вопросы\nи пожелания\n\n$body",
             MarkdownExporter.export(listOf(remark), "Вопросы\nи пожелания"))
