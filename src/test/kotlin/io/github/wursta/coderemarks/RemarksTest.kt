@@ -111,8 +111,8 @@ class RemarksTest {
         val list = listOf(first, resolved, old)
         val before = list.map { it.copy() }
         val message = MarkdownExporter.export(list)
-        assertTrue(message.contains("1. src/Order.php:12–16"))
-        assertTrue(message.contains("2. src/Old.php:12–16 (old version)"))
+        assertTrue(message.contains("1. src/Order.php#L12-L16"))
+        assertTrue(message.contains("2. src/Old.php#L12-L16 (old version)"))
         assertTrue(message.contains("   Первое\n   Продолжение"))
         assertFalse(message.contains("Не экспортировать"))
         assertEquals(before, list)

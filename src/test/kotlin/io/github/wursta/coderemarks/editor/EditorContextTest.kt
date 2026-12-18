@@ -23,6 +23,7 @@ import com.intellij.openapi.vcs.history.VcsRevisionNumber
 import org.junit.Assert.*
 import org.junit.Test
 import io.github.wursta.coderemarks.RemarkSource
+import io.github.wursta.coderemarks.SavedRange
 import java.lang.reflect.Proxy
 
 class EditorContextTest {
@@ -72,14 +73,14 @@ class EditorContextTest {
         }
     }
 
-    private fun editor(content: DocumentContent, line: Int): Editor {
+    private fun editor(content: DocumentContent, line: Int, offsets: SavedRange? = null): Editor {
         val caret = Proxy.newProxyInstance(CaretModel::class.java.classLoader, arrayOf(CaretModel::class.java)) { _, method, _ ->
             when (method.name) { "getCaretCount" -> 1; else -> error(method.name) }
         } as CaretModel
         val selection = Proxy.newProxyInstance(SelectionModel::class.java.classLoader, arrayOf(SelectionModel::class.java)) { _, method, _ ->
             when (method.name) {
-                "getSelectionStart" -> content.document.getLineStartOffset(line)
-                "getSelectionEnd" -> content.document.getLineEndOffset(line)
+                "getSelectionStart" -> offsets?.start ?: content.document.getLineStartOffset(line)
+                "getSelectionEnd" -> offsets?.end ?: content.document.getLineEndOffset(line)
                 else -> error(method.name)
             }
         } as SelectionModel
@@ -91,6 +92,66 @@ class EditorContextTest {
                 else -> error(method.name)
             }
         } as Editor
+    }
+
+    @Test fun `source panels preserve exact boundaries and normalize against source text`() {
+        val text = "prefix value\n  whole  \nlast"
+        for (side in listOf(Side.LEFT, Side.RIGHT)) {
+            val source = content("/project/A.md", text)
+            val exact = EditorContext.fromContent("/project", source, SavedRange(7, 13), side)
+            assertEquals("value\n", exact.code)
+            assertEquals(8, exact.startColumn)
+            assertEquals(1, exact.endColumn)
+            assertEquals(2, exact.exclusiveEndLine)
+            assertEquals(1, exact.endLine)
+            assertEquals(if (side == Side.LEFT) RemarkSource.DIFF_OLD else RemarkSource.DIFF_NEW, exact.source)
+            val whole = EditorContext.fromContent("/project", source, SavedRange(15, 20), side)
+            assertNull(whole.startColumn)
+            assertEquals("  whole  ", whole.code)
+        }
+        val contents = (1..3).map { content("/project/$it.md", text) }
+        val editors = contents.map { editor(it, 0, SavedRange(7, 13)) }
+        for (index in editors.indices) {
+            val result = EditorContext.fromThreeContents("/project", editors, contents, editors[index])
+            assertEquals("${index + 1}.md", result.path)
+            assertEquals("value\n", result.code)
+            assertEquals(8, result.startColumn)
+            assertEquals(2, result.exclusiveEndLine)
+            assertEquals(RemarkSource.DIFF_OLD, result.source)
+        }
+        val document = contents.first().document
+        val ordinary = EditorContext.context("/project", "/project/A.md", document, SavedRange(7, 12), RemarkSource.EDITOR)
+        assertEquals("value", ordinary.code)
+        assertEquals(8, ordinary.startColumn)
+        assertEquals(13, ordinary.endColumn)
+        assertEquals(RemarkSource.EDITOR, ordinary.source)
+    }
+
+    @Test fun `each amend panel can identify current local content independently of position`() {
+        for (index in 0..2) {
+            val contents = (0..2).map { panel ->
+                val snapshot = content("/project/$panel.md", "prefix value\nnext")
+                if (panel != index) snapshot else {
+                    val local = object : LightVirtualFile("$panel.md") {
+                        override fun isInLocalFileSystem() = true
+                        override fun getPath() = "/project/$panel.md"
+                    }
+                    object : UserDataHolderBase(), DocumentContent, FileContent {
+                        override fun getDocument() = snapshot.document
+                        override fun getFile() = local
+                        override fun getHighlightFile() = local
+                        override fun getContentType(): FileType? = null
+                    }
+                }
+            }
+            val editors = contents.map { editor(it, 0, SavedRange(7, 12)) }
+            val result = EditorContext.fromThreeContents("/project", editors, contents, editors[index])
+            assertEquals(RemarkSource.DIFF_NEW, result.source)
+            assertEquals("$index.md", result.path)
+            assertEquals("value", result.code)
+            assertEquals(8, result.startColumn)
+            assertEquals(13, result.endColumn)
+        }
     }
 
     @Test fun `each of three panels uses its own text renamed path and source lines`() {

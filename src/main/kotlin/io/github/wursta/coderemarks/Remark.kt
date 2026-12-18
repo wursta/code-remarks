@@ -14,6 +14,10 @@ data class Remark(
     var source: RemarkSource = RemarkSource.EDITOR,
     var text: String = "",
     var resolved: Boolean = false,
+    var anchorVersion: Int = 0,
+    var startColumn: Int? = null,
+    var endColumn: Int? = null,
+    var exclusiveEndLine: Int? = null,
 ) {
     fun location(): String = "$path:$startLine–$endLine" +
         if (source == RemarkSource.DIFF_OLD) CodeRemarksBundle.message("version.old.suffix") else ""
@@ -25,10 +29,16 @@ data class RemarkContext(
     val endLine: Int,
     val code: String,
     val source: RemarkSource,
+    val anchorVersion: Int = 0,
+    val startColumn: Int? = null,
+    val endColumn: Int? = null,
+    val exclusiveEndLine: Int? = null,
 ) {
     fun remark(text: String) = Remark(
         path = path, startLine = startLine, endLine = endLine,
         codeSnapshot = code, source = source, text = text.trim(),
+        anchorVersion = anchorVersion, startColumn = startColumn, endColumn = endColumn,
+        exclusiveEndLine = exclusiveEndLine,
     )
 }
 
@@ -38,6 +48,7 @@ class RemarksState {
     fun add(remark: Remark) {
         require(remark.text.isNotBlank()) { CodeRemarksBundle.message("error.remark.empty") }
         require(remark.path.isNotBlank() && remark.startLine > 0 && remark.endLine >= remark.startLine)
+        require(remark.hasValidAnchor())
         require(remarks.none { it.id == remark.id })
         remarks.add(remark.copy())
     }

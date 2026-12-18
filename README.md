@@ -48,10 +48,10 @@ You can also assign a shortcut to the existing **Add remark…** action.
 
 ## Example output
 
-Each copied remark includes a file path, line numbers, your comment, and, by default, a code snapshot. Disable **Include code snippets when copying** in **Settings → Tools → Code Remarks** to omit code from both single and bulk copying. Saved snapshots remain available locally, including through **Copy saved code**. The plugin adds an introduction before the list; you can change or remove it in settings.
+Each copied remark includes a saved location, your comment, and, by default, a code snapshot. Disable **Include code snippets when copying** in **Settings → Tools → Code Remarks** to omit code from both single and bulk copying. Saved snapshots remain available locally, including through **Copy saved code**. The plugin adds an introduction before the list; you can change or remove it in settings.
 
 ````text
-1. src/Service/OrderService.php:42–48
+1. src/Service/OrderService.php#L42-L48
    Fetch the data in a single query before the loop.
 
    ```php
@@ -65,7 +65,7 @@ Each copied remark includes a file path, line numbers, your comment, and, by def
 
 Each project has its own remarks. The IDE stores them in `.idea/workspace.xml`. Keep this file out of Git: it contains your comments and code snapshots. Deleting the file deletes your remarks. The plugin does not provide backups.
 
-Line numbers and snapshots are captured when you create a remark. They do not track later edits or file renames. For an older version of the code, the plugin opens the saved snippet. The merge conflict resolution viewer is not supported.
+Locations and snapshots are captured when you create a remark. They do not track later edits or file renames. If the saved location is unavailable or refers to an older version of the code, the plugin opens the saved snippet. The merge conflict resolution viewer is not supported.
 
 ## Build
 

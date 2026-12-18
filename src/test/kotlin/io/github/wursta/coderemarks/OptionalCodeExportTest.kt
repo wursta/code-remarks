@@ -11,8 +11,8 @@ class OptionalCodeExportTest {
             codeSnapshot = "````\nsecret", source = RemarkSource.DIFF_OLD)
         val remarks = listOf(first, first.copy(resolved = true), old)
         val before = remarks.map { it.copy() }
-        val expected = "1. ${first.location()}\n   Keep this comment\n   ```\n   And its fences\n\n" +
-            "2. ${old.location()}\n   Old comment\n"
+        val expected = "1. ${first.copiedLocation()}\n   Keep this comment\n   ```\n   And its fences\n\n" +
+            "2. ${old.copiedLocation()}\n   Old comment\n"
         assertEquals(expected, MarkdownExporter.export(remarks, "", false))
         assertEquals("Introduction\n\n$expected", MarkdownExporter.export(remarks, "Introduction", false))
         assertEquals(before, remarks)

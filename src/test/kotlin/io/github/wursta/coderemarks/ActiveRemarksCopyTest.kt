@@ -4,6 +4,23 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ActiveRemarksCopyTest {
+    @Test fun `bulk requests freeze exact anchors with and without snapshots`() {
+        for (include in listOf(false, true)) {
+            val first = normalizeSelection("A.md", "prefix ```value\nnext", 7, 16, RemarkSource.EDITOR).remark("First")
+            val old = first.copy(id = "old", path = "old.md", source = RemarkSource.DIFF_OLD, text = "Second")
+            val before = listOf(first.copy(), old.copy())
+            val operation = ActiveRemarksCopy()
+            val request = operation.begin(listOf(first, old), "Introduction", include)!!
+            first.startColumn = 2
+            old.exclusiveEndLine = 99
+            val output = request.export()
+            assertEquals(MarkdownExporter.export(before, "Introduction", include), output)
+            assertTrue(output.contains("1. A.md#L1C8-L2C1"))
+            assertTrue(output.contains("2. old.md#L1C8-L2C1 (old version)"))
+            assertEquals(include, output.contains("   ````markdown\n   ```value\n"))
+            operation.finish(request)
+        }
+    }
     @Test fun `copy captures saved active remarks and introduction without a panel`() {
         val first = Remark(path = "first.php", text = "First", codeSnapshot = "original")
         val resolved = Remark(path = "resolved.php", text = "Resolved", resolved = true)
@@ -63,7 +80,7 @@ class ActiveRemarksCopyTest {
         val operation = ActiveRemarksCopy()
         val request = operation.begin(listOf(remark), "Introduction", settings.includeCodeSnippets)!!
         settings.includeCodeSnippets = true
-        assertEquals("Introduction\n\n1. a.kt:1–1\n   Saved comment\n", request.export())
+        assertEquals("Introduction\n\n1. a.kt#L1\n   Saved comment\n", request.export())
         operation.finish(request)
         val next = operation.begin(listOf(remark), "", settings.includeCodeSnippets)!!
         assertEquals(MarkdownExporter.export(listOf(remark), "", true), next.export())
