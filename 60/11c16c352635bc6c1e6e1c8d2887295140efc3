@@ -1,0 +1,55 @@
+README.md
+  s_92125cf0e4a150::t_99f2694d11ad72 51,54,68
+src/main/kotlin/io/github/wursta/coderemarks/MarkdownExporter.kt
+  s_92125cf0e4a150::t_fe00d0d9ad490a 26
+src/main/kotlin/io/github/wursta/coderemarks/Remark.kt
+  s_92125cf0e4a150::t_6acb00ed4dae2a 17-20,32-35,40-41,51
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarkDetailsPanel.kt
+  s_92125cf0e4a150::t_fcc966463e6fb1 166
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarkNavigation.kt
+  s_92125cf0e4a150::t_987bad1c1d3349 17-18,33-34,41-54,59,66-70,72-73,79-81
+src/main/kotlin/io/github/wursta/coderemarks/ui/RemarkPresentation.kt
+  s_92125cf0e4a150::t_04d9a5d4bbd467 31-36
+src/main/resources/messages/CodeRemarksBundle.properties
+  s_92125cf0e4a150::t_0678acb5c93c77 60,70
+src/main/resources/messages/CodeRemarksBundle_ru.properties
+  s_92125cf0e4a150::t_dd988d01b5ab7e 60,70
+src/test/kotlin/io/github/wursta/coderemarks/OptionalCodeExportTest.kt
+  s_92125cf0e4a150::t_f8fc425a023abe 14-15
+src/test/kotlin/io/github/wursta/coderemarks/RemarksSettingsTest.kt
+  s_92125cf0e4a150::t_01d474f4a7cd29 15
+src/test/kotlin/io/github/wursta/coderemarks/RemarksTest.kt
+  s_92125cf0e4a150::t_ec326a57dff720 114-115
+src/test/kotlin/io/github/wursta/coderemarks/SelectionRangeTest.kt
+  s_92125cf0e4a150::t_2abba4d4d617b7 1-200
+src/test/kotlin/io/github/wursta/coderemarks/ui/RemarksUiModelTest.kt
+  s_92125cf0e4a150::t_ede4dfbc61f9dc 28-29
+src/main/kotlin/io/github/wursta/coderemarks/SelectionRange.kt
+  s_92125cf0e4a150::t_ade0ca9f4877c2 1-119
+src/main/kotlin/io/github/wursta/coderemarks/editor/EditorContext.kt
+  s_92125cf0e4a150::t_49989f246a6dc3 37-38,44-47,78,81,92-99,103,106,119,121
+src/test/kotlin/io/github/wursta/coderemarks/ActiveRemarksCopyTest.kt
+  s_92125cf0e4a150::t_762d26f1f63cb6 7-23,83
+src/test/kotlin/io/github/wursta/coderemarks/editor/EditorContextTest.kt
+  s_92125cf0e4a150::t_554ef429e12e2f 26,76,82-83,97-156
+src/test/kotlin/io/github/wursta/coderemarks/editor/RemarkDraftServiceTest.kt
+  s_92125cf0e4a150::t_b46bbf75ab17cd 12-22
+src/test/kotlin/io/github/wursta/coderemarks/ui/RemarkPresentationTest.kt
+  s_92125cf0e4a150::t_7c83543b12ec0b 8-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "6011c16c352635bc6c1e6e1c8d2887295140efc3",
+  "prompts": {},
+  "sessions": {
+    "s_92125cf0e4a150": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28863-65ae-7010-baff-8fecf4b26f04",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
