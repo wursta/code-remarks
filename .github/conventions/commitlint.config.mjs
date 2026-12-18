@@ -1,6 +1,7 @@
 export default {
     extends: ['@commitlint/config-conventional'],
     defaultIgnores: false,
+    ignores: [(message) => /^Merge (?:pull request #\d+ from |branch |remote-tracking branch )/.test(message)],
     rules: {
         'type-enum': [2, 'always', [
             'feat', 'fix', 'docs', 'style', 'refactor',
