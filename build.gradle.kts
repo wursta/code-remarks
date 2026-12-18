@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "io.github.wursta"
-version = "0.1.1"
+version = "0.1.2"
 
 // Prefer generic configuration; retain the original PhpStorm options as aliases.
 val idePath = providers.gradleProperty("idePath")
