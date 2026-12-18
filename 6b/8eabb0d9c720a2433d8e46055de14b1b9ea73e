@@ -1,0 +1,16 @@
+build.gradle.kts
+  h_4a6fbce71f4a65 9
+src/main/resources/META-INF/plugin.xml
+  h_4a6fbce71f4a65 20-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "6b8eabb0d9c720a2433d8e46055de14b1b9ea73e",
+  "prompts": {},
+  "humans": {
+    "h_4a6fbce71f4a65": {
+      "author": "Mikhail Sazonov <msazonov@sberhealth.ru>"
+    }
+  }
+}
