@@ -64,6 +64,17 @@ Write code identifiers, comments, documentation, OpenSpec artifacts, test descri
 
 All user-facing plugin strings MUST use translation resources; do not hardcode them in Kotlin or `plugin.xml`. This includes action labels, buttons, tooltips, dialogs, validation and error messages, notifications, accessibility text, and generated text such as export labels and the default introduction. Use `CodeRemarksBundle.message(...)` in Kotlin and the registered resource bundle for action declarations in `plugin.xml`. Add or update matching keys in `src/main/resources/messages/CodeRemarksBundle.properties` (English defaults) and `CodeRemarksBundle_ru.properties` (Russian translations). Use message parameters instead of concatenating translated sentence fragments. Follow the IDE UI language through `DynamicBundle`, with English as the fallback. Preserve user-authored text without translating it. Technical identifiers, resource paths, and other non-user-facing strings do not require translation.
 
+## README Guidelines
+
+Keep `README.md` a concise introduction for plugin users: what it does, how to install and use it, a representative output example, important limitations, and essential build commands.
+
+- Change the README only when existing text becomes inaccurate or users need new instructions. A feature or bug fix does not automatically require a new paragraph or section.
+- Prefer updating an existing sentence or example. Match the surrounding level of detail and keep the change as small as possible.
+- Describe user-visible outcomes in plain language. Omit implementation details, normalization algorithms, whitespace rules, coordinate encodings, exclusive endpoints, serialization, legacy compatibility mechanics, and exhaustive edge cases unless the user explicitly requests them.
+- Keep technical contracts, detailed behavior, design decisions, and verification records in OpenSpec artifacts or other appropriate developer documentation. Do not copy them into the README to document implementation completeness.
+- Use one representative example instead of cataloging every supported variation. Mention a limitation only when it affects a user's practical choice or expectations.
+- Before adding text, ask whether it helps someone install or use the plugin. If the existing wording remains accurate and sufficient, leave it unchanged. For example, prefer “Locations and snapshots are captured when you create a remark” over an explanation of how line and column boundaries are calculated.
+
 ## Testing Guidelines
 
 Tests use JUnit 4, with `*Test.kt` filenames and descriptive backtick method names. Cover changed behavior, especially selection boundaries, diff line mapping, persistence compatibility, and export output. No coverage threshold is configured. Run `make test AI=1`; also run `make verify-plugin AI=1` when changing IDE integration or platform dependencies. Manually verify editor, Git Diff, and tool-window interactions in the sandbox IDE when affected. Plugin Verifier does not replace behavior tests or manual UI checks.
